@@ -3,7 +3,7 @@
 	import { onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import HoveringDetails from '$lib/components/HoverableDetails.svelte';
-	// import ConfigurationRequired from '$lib/components/ConfigurationRequired.svelte'
+	import ConfigurationRequired from '$lib/components/ConfigurationRequired.svelte';
 	import Tooltip from '$lib/utils/reactive-tooltip';
 	import { anyMissing, sixHash } from '$lib/utils';
 
@@ -580,7 +580,7 @@ Package Manager e.g. pnpm.
 {/snippet}
 
 {#if configRequired}
-	<!-- <ConfigurationRequired></ConfigurationRequired> -->
+	<ConfigurationRequired></ConfigurationRequired>
 	<button
 		onclick={() => {
 			configRequired = false;

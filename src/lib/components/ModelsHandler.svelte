@@ -226,30 +226,30 @@
 	}
 
 	async function deleteModel(e: MouseEvent, targetModelName: string) {
-		tooltip.show(e, `Model "${targetModelName}" to be removed.`, 2000, 'above', {
-			color: 'crimson',
-			backgroundColor: '#fff0f0',
-			border: '1px solid crimson'
-		});
+		// tooltip.show(e, `Model "${targetModelName}" to be removed.`, 2000, 'above', {
+		// 	color: 'crimson',
+		// 	backgroundColor: '#fff0f0',
+		// 	border: '1px solid crimson'
+		// });
 		const confirmed = true;
 		if (confirmed) {
 			delete models[targetModelName];
-			setTimeout(() => {
-				exportModels();
-			}, 400);
+			// setTimeout(() => {
+			// 	exportModels();
+			// }, 400);
 		}
 	}
 
 	async function removeModel(e: MouseEvent) {
 		const capName = capitalize(newModelName);
-		if (!capName) {
-			showInputMessage(noModelName);
-			return;
-		}
-		if (!models[capName]) {
-			showInputMessage(notRegistered);
-			return;
-		}
+		// if (!capName) {
+		// 	showInputMessage(noModelName);
+		// 	return;
+		// }
+		// if (!models[capName]) {
+		// 	showInputMessage(notRegistered);
+		// 	return;
+		// }
 		await deleteModel(e, capName);
 		setTimeout(() => {
 			exportModels();

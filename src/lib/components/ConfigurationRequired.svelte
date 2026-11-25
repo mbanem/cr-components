@@ -2,11 +2,14 @@
 	function closeTheApp() {
 		console.log('close the app');
 	}
+	function updateFiles() {
+		console.log('shouls postMessage to ormOne?');
+	}
 </script>
 
 <div class="config-warning-container">
 	The <code>schema.prisma</code> or <span>CONNECTION_URL</span> is invalid. To move to the next step
-	update the files and saved them to be verified by extension before proceeding.
+	update the files and save them to be validated by extension before proceeding.
 
 	<hr />
 
@@ -21,14 +24,15 @@
 			are valid.
 		</li>
 	</ul>
-	<div class="button">
-		<button onclick={closeTheApp}>close</button>
+	<div class="buttons-row">
+		<button onclick={updateFiles}>will update files</button>
+		<button onclick={closeTheApp}>close the app</button>
 	</div>
 </div>
 
 <style lang="scss">
 	.config-warning-container {
-		@include container($caption: 'Configuration Required');
+		@include container($caption: 'Configuration Required', $caption-color: brown);
 		max-width: 25.5em;
 		padding: 1rem;
 		margin-top: 2rem;
@@ -65,15 +69,15 @@
 		border-top: 1px solid #ccc;
 		margin: 1.5rem 0;
 	}
-	.button {
+	.buttons-row {
 		display: flex;
 		justify-content: flex-end;
 		gap: 0.5rem;
-		width: 100%;
 		margin-left: auto;
 		margin-right: 1rem;
 		button {
-			width: 5rem;
+			width: max-content;
+			padding: 2px 1rem;
 		}
 	}
 </style>

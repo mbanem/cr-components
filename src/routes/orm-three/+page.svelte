@@ -117,6 +117,9 @@
 			return;
 		}
 		inAction = true;
+		setTimeout(() => {
+			inAction = false;
+		}, 2000);
 		const el = e.target as HTMLDivElement;
 		el.style.cursor = 'none';
 		let payload = JSON.stringify(getPayload());
@@ -131,8 +134,12 @@
 		});
 	}
 
-	let buttonNotAllowed = $derived(selectedModels.size === 0) as boolean;
-
+	// let buttonNotAllowed = $derived(selectedModels.size === 0) as boolean;
+	let buttonNotAllowed = false;
+	$effect(() => {
+		console.log(selectedModels.size);
+		buttonNotAllowed = selectedModels.size === 0;
+	});
 	onMount(() => {
 		try {
 			console.log('[OrmThree] postMessage "ready" to extension');

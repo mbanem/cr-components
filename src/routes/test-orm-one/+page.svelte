@@ -2,7 +2,9 @@
 	import { fade } from 'svelte/transition';
 	import HoveringDetails from '$lib/components/HoverableDetails.svelte';
 	import Tooltip from '$lib/utils/reactive-tooltip';
-	import { tick } from 'svelte';
+	// import { tick } from 'svelte';
+	import { getClasifiedPackages } from './fetch-npm-packages';
+
 	let tooltip: Tooltip = new Tooltip();
 	let rawLines = $state<string[]>(['raw line one', 'raw line 2']);
 	let isOpen = $state(false);
@@ -15,6 +17,7 @@
 	let paramsValidEl: HTMLDivElement;
 	let dbDepondOnRoleEl: HTMLDivElement;
 	let validateDbParamsEl: HTMLDivElement;
+	let verifyDbParamsEl: HTMLButtonElement;
 
 	let arrDBParamsStatus: string[] = $state([]);
 
@@ -69,6 +72,7 @@
 			}
 		}
 	}
+	function verifyDbParamsWithPostgres() {}
 	function showMandatoryEntries(e: MouseEvent) {
 		e.preventDefault();
 		if (isInstalling) {
@@ -117,6 +121,10 @@
 	}
 	function emptyField(k: string) {
 		return dbState.db[`${k}`] === '';
+	}
+
+	async function getClassified() {
+		log(await getClasifiedPackages());
 	}
 </script>
 
@@ -189,9 +197,6 @@
 	</div>
 {/if} -->
 
-<button onclick={installing}>toggle isInstalling</button>
-<button onclick={() => (paramsAreValid = !paramsAreValid)}>toggle paramsAreValid</button>
-
 <div class="no-credentials" bind:this={mandatoryEntriesEl}>
 	<p>Without Credentials for Managing DB</p>
 	<p>Role and DB cannot be created and</p>
@@ -213,10 +218,10 @@
 	<p>modify some Params and repeat</p>
 </div>
 
-<div class="db-params-block" class:progress-active={isInstalling}>
+<div class="db-params-block">
 	<details bind:open={isOpen} style="position:relative;z-index:2;cursor:pointer;">
 		<summary class="summary">Parameters for Creating Database </summary>
-		<div class="dbname-block">
+		<div class="dbname-block" class:progress-active={isInstalling || isOpen}>
 			{#each Object.entries(inputBoxes) as [k, v] (k)}
 				<label>
 					{v[0]}
@@ -270,6 +275,9 @@
       {/key}
     {/if} -->
 </div>
+<button onclick={installing}>toggle isInstalling</button>
+<button onclick={() => (paramsAreValid = !paramsAreValid)}>toggle paramsAreValid</button>
+
 
 <style lang="scss">
 	.row-lines {
@@ -349,7 +357,6 @@
 		padding: 0;
 		gap: 1rem;
 		z-index: 50;
-		display: none;
 	}
 	.db-params-block.progress-active {
 		display: block;
@@ -501,6 +508,7 @@
 
 	// NOTE many css classes do not work so inline styles are often used
 	.dbname-block {
+		display: none;
 		position: absolute;
 		top: 2rem;
 		left: 0;
@@ -530,6 +538,9 @@
 			border-radius: 4px;
 			outline: none;
 		}
+	}
+	.dbname-block.progress-active {
+		display: block;
 	}
 	.summary {
 		position: relative;

@@ -199,16 +199,18 @@
 
 	function handleKeydown(e: KeyboardEvent) {
 		const match = (value + e.key).match(doubleTripleRx);
-		if (match) {
+		if (match && match[0]) {
 			e.preventDefault();
+			console.log('first test');
 			const n = e.key === '-' ? 2 : 3;
 			notAllowedChar = (e.key + match[0]).slice(0, n);
 			return;
 		}
 		if ((!rxAllowed.test(e.key) || value.length === s.maxLength) && e.key !== 'Backspace') {
 			e.preventDefault();
-			if (!rxAllowed.test(e.key) || match) {
-				notAllowedChar = e.key + match?.[0];
+			console.log('second test');
+			if (!rxAllowed.test(e.key) || (match && match[0])) {
+				notAllowedChar = e.key + (match?.[0] ?? '');
 			}
 			return;
 		}
@@ -242,7 +244,7 @@
 			</span>
 
 			{#if errorMessage}
-				<span class="error-text" title={errorMessage} style:color={'crimson'}>
+				<span class="error-text" title={errorMessage} style:color="crimson">
 					&nbsp;{errorMessage}
 				</span>
 			{/if}

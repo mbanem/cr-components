@@ -3,7 +3,7 @@
 @use './mixins' as *;
 
 .grid-container {
-  width: 20rem;
+	width: 20rem;
 }
 
 /* PhoneNumber input box class cr-input while country codes input box
@@ -13,58 +13,54 @@
   it hides cr-input and ativate country-codes
 */
 .cr-input-container {
-  display: inline-block;
-  width: clamp(16rem, 18rem, 30rem);
-  margin: 0 0 1rem 0;
-  font-family: $cr-font-family;
+	display: inline-block;
+	width: clamp(16rem, 18rem, 30rem);
+	margin: 0 0 1rem 0;
+	font-family: $cr-font-family;
 }
 
 .cr-input-container .input-wrapper {
-  position: relative;
-  /* lover position below temporary line of information
+	position: relative;
+	/* lover position below temporary line of information
     mdl false val show true srch false TODO remove tha line
   */
-  margin: 0.2rem 0 0 15rem;
-  /* TODO margin-left:0.2rem; */
-  width: 100%;
+	margin: 0.2rem 0 0 15rem;
+	/* TODO margin-left:0.2rem; */
+	width: 100%;
 }
 
 .cr-input-container .radio-wrapper {
-  @include container($caption: 'Not Specified',
-    $color: navy,
-    $caption-color: navy,
-    $left: 1.7rem);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch; // Allows child labels to expand to full container width
-  width: var(--cr-radio-group-width, max-content);
-  padding: 10px 0.5rem;
-  position: relative;
-  margin-top: 1.25rem;
+	@include container($caption: 'Not Specified', $color: navy, $caption-color: navy, $left: 1.7rem);
+	display: flex;
+	flex-direction: column;
+	align-items: stretch; // Allows child labels to expand to full container width
+	width: var(--cr-radio-group-width, max-content);
+	padding: 10px 0.5rem;
+	position: relative;
+	margin-top: 1.25rem;
 
-  .radio-label {
-    display: flex; // Spans full width and aligns input + text vertically
-    align-items: center;
-    gap: 0.2rem;
-    width: calc(100% + 1rem); // Extends label across container padding (0.5rem * 2)
-    margin: 0 -0.5rem; // Offsets the parent container padding
-    padding: 1px 0.5rem; // Internal padding for hover box spacing
-    border-radius: 4px;
-    box-sizing: border-box;
-    font-size: 15px;
-    cursor: pointer;
+	.radio-label {
+		display: flex; // Spans full width and aligns input + text vertically
+		align-items: center;
+		gap: 0.2rem;
+		width: calc(100% + 1rem); // Extends label across container padding (0.5rem * 2)
+		margin: 0 -0.5rem; // Offsets the parent container padding
+		padding: 1px 0.5rem; // Internal padding for hover box spacing
+		border-radius: 4px;
+		box-sizing: border-box;
+		font-size: 15px;
+		cursor: pointer;
 
-    &:hover {
-      color: crimson;
-      background-color: rgb(223, 170, 180) !important;
-    }
-  }
+		&:hover {
+			color: crimson;
+			background-color: rgb(223, 170, 180) !important;
+		}
+	}
 }
 
-
 .radio-wrapper .radio-label.isDisabled {
-  opacity: 0.6;
-  color: $cr-disabled-color;
+	opacity: 0.6;
+	color: $cr-disabled-color;
 }
 
 /* bot input boxes got style from mixin cr-input-base 
@@ -72,28 +68,28 @@
 */
 .cr-input,
 .country-codes {
-  position: absolute;
-  top: 0;
-  left: 0;
-  @include cr-input-base;
+	position: absolute;
+	top: 0;
+	left: 0;
+	@include cr-input-base;
 }
 
 .cr-input.allow-codes {
-  opacity: 0 !important;
-  z-index: -2 !important;
+	opacity: 0 !important;
+	z-index: -2 !important;
 }
 
 .country-codes.allow-codes {
-  opacity: 1 !important;
-  z-index: 12 !important;
+	opacity: 1 !important;
+	z-index: 12 !important;
 }
 
 .cr-input-container .cr-input:focus {
-  @include cr-input-focus;
+	@include cr-input-focus;
 }
 
 .cr-input-container .cr-input::placeholder {
-  @include cr-input-placeholder;
+	@include cr-input-placeholder;
 }
 
 /* floating-label class manages label as
@@ -106,83 +102,83 @@
   translate -1rem up as an input box label
 */
 .cr-input-container .floating-label {
-  position: absolute;
-  left: 0.75rem;
-  top: 50%;
-  // transform: translateY(-1rem);
-  /* Centered inside input like a true placeholder */
-  background: white;
-  /* cut by country-codes input box class */
-  padding: 4px 0.25rem;
-  color: $cr-label-color;
-  opacity: 0.6;
-  pointer-events: none;
-  // z-index: 15;
+	position: absolute;
+	left: 0.75rem;
+	top: 50%;
+	// transform: translateY(-1rem);
+	/* Centered inside input like a true placeholder */
+	background: white;
+	/* cut by country-codes input box class */
+	padding: 5px 0.25rem;
+	color: $cr-label-color;
+	opacity: 0.6;
+	pointer-events: none;
+	// z-index: 15;
 
-  transition:
-    transform 0.2s ease,
-    top 0.2s ease,
-    font-size 0.2s ease,
-    opacity 0.2s ease,
-    background-color 0.2s ease;
+	transition:
+		transform 0.2s ease,
+		top 0.2s ease,
+		font-size 0.2s ease,
+		opacity 0.2s ease,
+		background-color 0.2s ease;
 
-  max-width: calc(100% - 1.5rem);
-  display: flex;
-  white-space: nowrap;
-  z-index: 4;
+	max-width: calc(100% - 1.5rem);
+	display: flex;
+	white-space: nowrap;
+	z-index: 4;
 }
 
 /* turn gray colored label from placeholder kind into 
   a blue colored label above PhoneNumber input box
 */
 .cr-input-container .floating-label.floating {
-  top: -1.2rem;
-  transform: translateY(8%);
-  /* Keeps it vertically centered on the top border */
-  background: $cr-label-background;
-  /* Covers the border line behind the text */
-  font-size: 0.85rem;
-  opacity: 1;
-  z-index: 12;
+	top: -1.2rem;
+	transform: translateY(8%);
+	/* Keeps it vertically centered on the top border */
+	background: $cr-label-background;
+	/* Covers the border line behind the text */
+	font-size: 0.85rem;
+	opacity: 1;
+	z-index: 12;
 }
 
 .cr-input-container .floating-label {
-  color: $cr-label-color;
+	color: $cr-label-color;
 }
 
-.cr-input-container .cr-input.has-error~.floating-label.floating {
-  color: $cr-input-error-color;
+.cr-input-container .cr-input.has-error ~ .floating-label.floating {
+	color: $cr-input-error-color;
 }
 
 .cr-input-container .label-text {
-  flex-shrink: 0;
-  color: $cr-input-placeholder-color;
-  background-color: $cr-input-placeholder-background-color;
+	flex-shrink: 0;
+	color: $cr-input-placeholder-color;
+	background-color: $cr-input-placeholder-background-color;
 }
 
 .cr-input-container .label-text.floating {
-  color: $cr-label-focus-color;
-  background-color: $cr-input-placeholder-background-color;
+	color: $cr-label-focus-color;
+	background-color: $cr-input-placeholder-background-color;
 }
 
 .cr-input-container .error-text {
-  color: tomato;
-  font-family: sans-serif;
-  font-size: 12px !important;
-  line-height: 16px;
-  margin-top: 1px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: auto;
-  cursor: help;
+	color: tomato;
+	font-family: sans-serif;
+	font-size: 12px !important;
+	line-height: 16px;
+	margin-top: 1px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: auto;
+	cursor: help;
 }
 
 .cr-input-container .cr-input.has-error {
-  color: $cr-input-color;
+	color: $cr-input-color;
 }
 
 .cr-input-container.disabled {
-  opacity: $cr-input-disabled-opacity;
-  pointer-events: none;
+	opacity: $cr-input-disabled-opacity;
+	pointer-events: none;
 }

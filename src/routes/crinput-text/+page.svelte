@@ -60,9 +60,10 @@
 		/>
 		<p style="padding;0;margin:0 0 0 -8rem;">allowedChars="[a-zA-z -]"</p>
 		<p style="padding;0;margin:0 0 0 -8rem;">inputValue {inputValue}</p>
-		<p style="padding;0;margin:0 0 0 -8rem;">non-alowed char {notAllowedChar}</p>
+		<p style="padding;0;margin:0 0 0 -8rem;">
+			non-alowed char <span class="char-not-allowed">{notAllowedChar}</span>
+		</p>
 		{#if isZoomed}
-			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 			<img
 				src={imgPath}
 				alt="Full code preview"
@@ -113,5 +114,9 @@
 		z-index: 101;
 		background: transparent;
 		cursor: zoom-out;
+	}
+	.char-not-allowed {
+		font-size: 20px;
+		color: var(--red-type);
 	}
 </style>
