@@ -1,5 +1,20 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { FC } from './FC';
+	console.log(FC.enabled);
+	FC.enabled = true;
+	console.log(FC.enabled);
+
+	FC.allowed = 'schema.prisma';
+	console.log(FC.allowed);
+
+	FC.init(true, ['enabled.doc', 'disabled.doc', 'delete.me']);
+	console.log(FC.allowed);
+	FC.allowed.delete('delete.me');
+	console.log(FC.allowed);
+	FC.clear();
+
+	console.log(FC.enabled, FC.allowed);
 
 	let cbGroup = $state('');
 	let logGroups = $state([
@@ -52,22 +67,28 @@
 	onclick={(e: MouseEvent) => {
 		e.preventDefault();
 		isAboutActive = !isAboutActive;
-	}}>toggle About Page</button
+	}}
 >
+	toggle About Page
+</button>
 <button
 	onclick={(e: MouseEvent) => {
 		e.preventDefault();
 		isInstalling = !isInstalling;
-	}}>toggle is installing</button
+	}}
 >
+	toggle is installing
+</button>
 <button
 	onclick={(e: MouseEvent) => {
 		e.preventDefault();
 		let mo = Number(mandatoryOpacity);
 		mo = (mo + 1) % 2;
 		mandatoryOpacity = String(mo);
-	}}>toggle tooltip markups</button
+	}}
 >
+	toggle tooltip markups
+</button>
 <p style="display:flex;margin:8px 0 0 70vw;">
 	<span>Progress %</span>
 	<input

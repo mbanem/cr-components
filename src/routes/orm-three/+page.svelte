@@ -253,12 +253,12 @@
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
-		Include navbar in app root +layout.svelte</label
-	>
+		Include navbar in app root +layout.svelte
+	</label>
 	<label for="ThemeIcon" class="app-labels">
 		<input type="checkbox" id="ThemeIcon" value="ThemeIcon" bind:group={appFeatures} />
-		Include dark/light/system theme icon</label
-	>
+		Include dark/light/system theme icon
+	</label>
 
 	<div class="authentication-authorization">
 		<div class="authentication">
@@ -296,8 +296,8 @@
 		<div class="embellishments" role="presentation">
 			{#each ['CRInput', 'CRSpinner', 'CRActivity', 'CRTooltip', 'CRSummaryDetails'] as comp (comp)}
 				<div class="checkbox-item">
-					<label for={comp}
-						><input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
+					<label for={comp}>
+						<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
 						{comp}
 					</label>
 				</div>
