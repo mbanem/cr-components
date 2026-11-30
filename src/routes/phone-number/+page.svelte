@@ -32,7 +32,7 @@
 	}
 
 	let cc = $state(true);
-	log('Here we test global log');
+	console.log('Here we test global log');
 </script>
 
 <button

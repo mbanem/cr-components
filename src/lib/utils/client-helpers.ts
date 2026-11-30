@@ -61,7 +61,7 @@ export const sixHash = (line?: unknown) => {
 };
 
 export function isEmpty<T extends object>(obj: T) {
-	log('isEmpty', JSON.stringify(obj));
+	console.log('isEmpty', JSON.stringify(obj));
 	try {
 		return Object.keys(obj).length === 0;
 	} catch (err: unknown) {

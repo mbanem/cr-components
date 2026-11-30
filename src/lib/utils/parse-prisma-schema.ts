@@ -51,12 +51,21 @@ const UI = {
 	ui: 'ui',
 	namesOnly: 'namesOnly',
 	nonUI: 'nonUI',
-	all: 'all',
+	all: 'all'
 } as const;
 type UIType = (typeof UI)[keyof typeof UI];
 
 // when selecting UI fields tests is the field TS data type
-const primitiveTypes = new Set(['string', 'number', 'boolean', 'Date', 'float', 'decimal', 'json', 'Role']);
+const primitiveTypes = new Set([
+	'string',
+	'number',
+	'boolean',
+	'Date',
+	'float',
+	'decimal',
+	'json',
+	'Role'
+]);
 
 // schema.prisma usually have fields in order that are not likeable
 // like having Id filds in the middle of the list, so the orderedNames
@@ -90,7 +99,7 @@ const orderedNames = new Set<string>([
 	'role',
 	'priority',
 	'price',
-	'updatedAt',
+	'updatedAt'
 ]);
 
 /**
@@ -105,7 +114,11 @@ function isUICandidate(field: Field): boolean {
 	if (models[name] || models[type] || isArray) {
 		return false;
 	}
-	if (name.includes('@@') || (type === 'Date' && name === 'createdAt') || /hash|token/i.test(name)) {
+	if (
+		name.includes('@@') ||
+		(type === 'Date' && name === 'createdAt') ||
+		/hash|token/i.test(name)
+	) {
 		return false;
 	}
 	// additional fields are data entry fields @id updatedAt and all primitive types
@@ -187,7 +200,7 @@ const typeConversionMap: Record<string, string> = {
 	BigInt: 'string',
 	DateTime: 'Date',
 	Json: 'any',
-	Bytes: 'Uint8Array', // more common than File in Node
+	Bytes: 'Uint8Array' // more common than File in Node
 };
 
 // regex to select types that need conversion
@@ -208,12 +221,12 @@ export function parsePrismaSchema(schemaContent: string): { models: Models; enum
 	// to be stuff in owning model
 	let fields: Field[] = [];
 	let modelMatch;
-	log('parsePrismaSchema', schemaContent.length);
+	console.log('parsePrismaSchema', schemaContent.length);
 	try {
 		// extract model name and body holding all field descriptions
 		while ((modelMatch = modelRegex.exec(schemaContent)) !== null) {
 			const [, modelName, body] = modelMatch; // skip zero match item as it holds the whole search string
-			log('modelName', modelName)
+			console.log('modelName', modelName);
 			const modelAttrs: string[] = [];
 			// Remove block comments /* ... */ first
 			const bodyWithoutBlocks = body.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -226,7 +239,7 @@ export function parsePrismaSchema(schemaContent: string): { models: Models; enum
 
 			// lines are trimmed already
 			for (let line of lines) {
-				log('line', line)
+				console.log('line', line);
 				if (line.startsWith('//')) {
 					continue;
 				}
@@ -248,7 +261,7 @@ export function parsePrismaSchema(schemaContent: string): { models: Models; enum
 			}
 			models[modelName] = {
 				fields,
-				attrs: modelAttrs,
+				attrs: modelAttrs
 			};
 			fields = [];
 		}

@@ -41,7 +41,7 @@
 	}
 
 	function toggleRole(e: MouseEvent, model: string, role: string) {
-		log('toggleRole called', model, role);
+		console.log('toggleRole called', model, role);
 		e.preventDefault();
 		let set = rolesMap.get(model);
 
@@ -122,6 +122,7 @@
 {@render multiSelect(modelName)}
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	*,
 	*::before {
 		box-sizing: border-box;

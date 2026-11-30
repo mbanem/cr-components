@@ -508,6 +508,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	*,
 	*::before {
 		box-sizing: border-box;

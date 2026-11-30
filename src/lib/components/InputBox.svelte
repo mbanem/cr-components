@@ -245,6 +245,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	:root {
 		--INPUT-COMRUNNER-WIDTH: 16rem;
 		--INPUT-BOX-LABEL-TOP-POS: -1px;

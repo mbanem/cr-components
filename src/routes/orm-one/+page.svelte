@@ -7,7 +7,7 @@
 	import Tooltip from '$lib/utils/reactive-tooltip';
 	import { anyMissing, sixHash } from '$lib/utils';
 
-	log('we print from log here');
+	console.log('we print from log here');
 	// used everywhere but first hide() if visible then show with new argumrnte
 	let tooltip: Tooltip = new Tooltip();
 	let mandatoryEntriesEl: HTMLDivElement;
@@ -584,8 +584,10 @@ Package Manager e.g. pnpm.
 	<button
 		onclick={() => {
 			configRequired = false;
-		}}>will work on it</button
+		}}
 	>
+		will work on it
+	</button>
 	<button onclick={closetheApp}>Close and will restar later</button>
 {:else}
 	<div class="db-params-block">

@@ -27,7 +27,7 @@
 			notAllowedChar = '';
 		}, 800);
 	});
-	log('printing from log');
+	console.log('printing from log');
 </script>
 
 <div style="max-width: 18rem; padding: 6px 1rem;">

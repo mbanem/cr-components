@@ -162,6 +162,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	.post-container {
 		// border: 1px solid gray;
 		// border-radius: 8px;

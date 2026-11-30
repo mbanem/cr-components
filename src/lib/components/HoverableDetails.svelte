@@ -18,9 +18,9 @@
 	onmouseleave={() => (isOpen = false)}
 >
 	<!-- Standard JS preventDefault inside the Svelte 5 event attribute -->
-	<summary onclick={(e) => e.preventDefault()} style:color={isOpen ? colors.out : ''}
-		>{summary} ({details.length})</summary
-	>
+	<summary onclick={(e) => e.preventDefault()} style:color={isOpen ? colors.out : ''}>
+		{summary} ({details.length})
+	</summary>
 
 	{#if isOpen}
 		<div transition:slide={{ duration: 250 }} class="bordered">
@@ -32,6 +32,7 @@
 </details>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	details {
 		color: var(--text-color);
 		transition: color 0.2s ease-in-out;

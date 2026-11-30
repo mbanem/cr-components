@@ -124,7 +124,7 @@
 	}
 
 	async function getClassified() {
-		log(await getClasifiedPackages());
+		console.log(await getClasifiedPackages());
 	}
 </script>
 
@@ -135,8 +135,9 @@
 			{statusMessage}
 			<span
 				style="display:inline-block;position:absolute;top:-0.6em;left:4rem;color:black;font-size:15px;font-weight: 600;"
-				>{progressPercents}%</span
 			>
+				{progressPercents}%
+			</span>
 		</p>
 	</div>
 	{#key currentTask}
@@ -277,7 +278,6 @@
 </div>
 <button onclick={installing}>toggle isInstalling</button>
 <button onclick={() => (paramsAreValid = !paramsAreValid)}>toggle paramsAreValid</button>
-
 
 <style lang="scss">
 	.row-lines {

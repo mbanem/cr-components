@@ -17,7 +17,7 @@
 	}
 	async function getClassified() {
 		const response = await searchPackages('prisma');
-		log(response);
+		console.log(response);
 	}
 </script>
 

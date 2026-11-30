@@ -460,7 +460,7 @@
 		await tick();
 		countryCodesEl?.focus();
 	}
-	log('we write via log');
+	console.log('we write via log');
 </script>
 
 <div class="grid-container">

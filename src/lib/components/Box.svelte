@@ -19,6 +19,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	.child-container {
 		@include container($head: 'Child Real Estate', $width: 43.4rem);
 	}

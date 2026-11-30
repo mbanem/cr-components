@@ -240,6 +240,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	.cr-input-container {
 		@include container();
 		width: 30.8rem;

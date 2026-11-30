@@ -239,6 +239,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	.input-wrapper {
 		position: relative;
 		width: max-content;

@@ -261,6 +261,7 @@
 </script>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	:global(.dynamic-tooltip) {
 		width: max-content;
 		/*p{

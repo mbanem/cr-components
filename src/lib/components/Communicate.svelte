@@ -1,17 +1,17 @@
 <script lang="ts">
 	type ARGS = {
-		person: Person
-		city: string
-		userAge: number
-	}
-	let { person = $bindable(), city = '', userAge }: ARGS = $props()
+		person: Person;
+		city: string;
+		userAge: number;
+	};
+	let { person = $bindable(), city = '', userAge }: ARGS = $props();
 
 	const decrement = (event: MouseEvent) => {
-		event.stopPropagation()
+		event.stopPropagation();
 		if (person.age > 1) {
-			person.age -= 1
+			person.age -= 1;
 		}
-	}
+	};
 </script>
 
 <div class="container">
@@ -38,6 +38,7 @@
 </div>
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	.container {
 		padding: 0 1rem;
 		border: 1px solid blue;

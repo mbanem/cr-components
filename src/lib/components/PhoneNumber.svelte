@@ -179,8 +179,8 @@
 
 	let timer: ReturnType<typeof setTimeout>;
 	const clearTimeoutMsgs = () => {
-			// clearTimeout(timer!);
-			timeoutActionMsg = maxLengthMsg = '';
+		// clearTimeout(timer!);
+		timeoutActionMsg = maxLengthMsg = '';
 	};
 	const errorMessage = $derived.by(() => {
 		if (!s.isDirty && !s.isFocused && !timeoutActionMsg) return '';
@@ -467,7 +467,7 @@
 		await tick();
 		countryCodesEl?.focus();
 	}
-	log('we write via log');
+	console.log('we write via log');
 </script>
 
 <div class="grid-container">
@@ -532,6 +532,7 @@
 {/if}
 
 <style lang="scss">
+	@use '../styles/mixins' as *;
 	.input-wrapper {
 		position: relative;
 	}
