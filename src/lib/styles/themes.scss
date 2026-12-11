@@ -1,0 +1,141 @@
+/** @noprettier */
+:root {
+	font-family: var(--vscode-font-family);
+	color: var(--vscode-editor-foreground);
+	background: var(--vscode-editor-background);
+	--cr-text: #111;
+	--attr-id: #008000;
+}
+
+html {
+	height: 100%;
+}
+
+body {
+	width: 100%;
+	min-height: 100%;
+	margin: 0;
+	background-color: var(--bg);
+	color: var(--cr-text);
+}
+
+#app {
+	width: 100%;
+	min-height: 100%;
+	margin: 0;
+	background-color: var(--bg);
+	color: var(--cr-text);
+}
+
+sc {
+	color: var(--keyword-color);
+	font-variant-caps: all-small-caps;
+	font-size: 16px;
+}
+:root[data-cr-theme='light'] {
+	--cr-text: #111;
+	--attr-id: #008000;
+	--badge-color: #000080;
+	--badge-bg-color: #f0f8ff;
+	--bg: #f8f9fa;
+	--border-color: #d3d3d3;
+	--btn-bg: #121212;
+	--btn-text: #121212;
+	--camera-background-color: transparent;
+	--camera-background-color-focus: gray;
+	--candidate-color: navy;
+	--candidate-bg-color: aliceblue;
+	--candidate-color-focus: aliceblue;
+	--candidate-bg-color-focus: navy;
+	--candidate-color-disabled: black;
+	--candidate-bg-color-disabled: gray;
+	--card: #fff;
+	--close-all-color: navy;
+	--close-all-bg-color: aliceblue;
+	--close-all-bg-hover: skyblue;
+	--checkbox-label-color: #000080;
+	--drag-color: #00f;
+	--drop-color: red;
+	--drop-bg-color: cornsilk;
+	--field-name: #1a1a6c;
+	--green-type: green;
+	--green-spinner: rgb(161, 227, 161);
+	--hover-button: red;
+	--icon-bg: #f8f9fa;
+	--input-bg-color: #f8f9fa;
+	--input-color: #121212;
+	--keyword-color: #a52a2a;
+	--label-bg-color: #e1e1e1;
+	--label-color: #121212;
+	--model-name: #000080;
+	--model-bg-color: #d3d3d3;
+	--page-purpose-color: #121212;
+	--pre-color: navy;
+	--panel-color: navy;
+	--panel-bg-color: #f8f9fa;
+	--summary-bg-color: #b3e4f7;
+	--summary-color: navy;
+	--tab-color: #121212;
+	--tab-bg: #eee;
+	--tab-bg-hover: #ccc;
+	--tab-border: #808080;
+	--text: #212529;
+	--tomato-violet: #ff6347;
+	--border: 1px solid var(--tab-border);
+	--pre-title-color: navy;
+	--pre-title-shadow: #0000ff80;
+}
+
+:root[data-cr-theme='dark'] {
+	--cr-text: #eee;
+	--attr-id: #90ee90;
+	--badge-color: navy;
+	--badge-bg-color: #f0f8ff;
+	--bg: #121212;
+	--border-color: #515151;
+	--btn-bg: #f8f9fa;
+	--btn-text: #f8f9fa;
+	--camera-background-color: #f8f9fa;
+	--camera-background-color-focus: yellow;
+	--card: #1e1e1e;
+	--pre-color: #87ceeb;
+	--candidate-color: #87ceeb;
+	--candidate-bg-color: #121212;
+	--candidate-color-focus: #121212;
+	--candidate-bg-color-focus: #87ceeb;
+	--candidate-color-disabled: black;
+	--candidate-bg-color-disabled: gray;
+	--close-all-color: skyblue;
+	--close-all-bg-color: #121212;
+	--close-all-bg-hover: #656565;
+	--checkbox-label-color: #87ceeb;
+	--drag-color: #00f;
+	--drop-color: lightgreen;
+	--drop-bg-color: #323232;
+	--field-name: #87ceeb;
+	--green-type: lightgreen;
+	--green-spinner: rgb(12, 53, 12);
+	--hover-button: yellow;
+	--icon-bg: #152121;
+	--input-bg-color: #f8f9fa;
+	--input-color: #e1e1e1;
+	--keyword-color: #c58282;
+	--label-bg-color: #323232;
+	--label-color: #a2a2a2;
+	--model-name: #87ceeb;
+	--model-bg-color: #121212;
+	--page-purpose-color: #7a7979;
+	--panel-color: skyblue;
+	--panel-bg-color: #121212;
+	--summary-bg-color: #87ceeb;
+	--summary-color: #121212;
+	--tab-color: #f8f9fa;
+	--tab-bg: #202020;
+	--tab-bg-hover: #161616;
+	--tab-border: #6e6e6e;
+	--text: #87ceeb;
+	--tomato-violet: #cb739f;
+	--border: 1px solid var(--tab-border);
+	--pre-title-color: skyblue;
+	--pre-title-shadow: #fffc;
+}

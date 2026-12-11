@@ -213,6 +213,7 @@ function convertPrismaTypesToTS(line: string): string {
 	} catch (err: unknown) {
 		handleTryCatch(err, 'convertPrismaTypesToTS');
 	}
+	return '';
 }
 
 // the main function to generate models sort fields to sync with ordered names and restur models
