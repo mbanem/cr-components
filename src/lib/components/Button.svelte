@@ -29,7 +29,6 @@
 
 <!-- svelte-ignore css_unused_selector -->
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	#digit {
 		display: inline-block;
 		margin: 1rem 0 1rem 0;

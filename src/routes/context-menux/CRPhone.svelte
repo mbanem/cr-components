@@ -6,9 +6,9 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
-	import formatPhoneNumber from '$lib/utils/phone-number';
+	import formatPhoneNumber from '#lib/utils/phone-number';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { capitalizeText } from '$lib/utils';
+	import { capitalizeText } from '#lib/utils';
 	import { validateHeaderName } from 'http';
 
 	interface PROPS extends Partial<HTMLInputAttributes> {

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { capitalize } from '$lib/utils';
-	import Tooltip from '$lib/components/CReactiveTooltip.svelte';
-	import CRUserRolesSelect from '$lib/components/ModelsPermissions.svelte';
+	import { capitalize } from '#lib/utils';
+	import Tooltip from '#lib/components/CReactiveTooltip.svelte';
+	import CRUserRolesSelect from '#lib/components/ModelsPermissions.svelte';
 
 	let tooltip: ReturnType<typeof Tooltip>;
 

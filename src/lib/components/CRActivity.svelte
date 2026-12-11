@@ -1,7 +1,7 @@
 <script lang="ts">
 	// CRActivity
 	import { onMount } from 'svelte';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 	type ARGS = {
 		PageName: string;
 		result: string;
@@ -98,7 +98,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.activity {
 		display: flex;
 		gap: 1rem;

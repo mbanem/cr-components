@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { SvelteMap } from 'svelte/reactivity';
-	import { sixHash } from '$lib/utils';
+	import { sixHash } from '#lib/utils';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { firstStep } from '$lib/constants';
+	import { firstStep } from '#lib/constants';
 	// type TCountryCodes = { dialCode: string, code: string }
 	import { getCountryCodesMap, type TCountryName, type TCountryCodes } from './countryCodesMap';
 

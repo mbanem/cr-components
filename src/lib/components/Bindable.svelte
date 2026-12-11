@@ -93,7 +93,6 @@ Child button clicked changing parent count
 
 <!-- svelte-ignore css_unused_selector -->
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.expression-highlighted {
 		font-size: 24px;
 		color: yellow;

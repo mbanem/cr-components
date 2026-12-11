@@ -1,13 +1,13 @@
 <script lang="ts">
 	import SDBlock from './SummaryDetaisBlock.svelte';
-	import { vscode } from '$lib/utils/helpers.browser';
+	import { vscode } from '#lib/utils/helpers.browser';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	// import HoveringDetails from '$lib/components/HoverableDetails.svelte';
-	// import ConfigRequired from '$lib/components/ConfignRequired.svelte';
-	import Tooltip from '$lib/utils/reactive-tooltip';
-	import { anyMissing, sixHash } from '$lib/utils/helpers.browser';
-	import type { stringToFieldObject } from '$lib/utils';
+	// import HoveringDetails from '#lib/components/HoverableDetails.svelte';
+	// import ConfigRequired from '#lib/components/ConfignRequired.svelte';
+	import Tooltip from '#lib/utils/reactive-tooltip';
+	import { anyMissing, sixHash } from '#lib/utils/helpers.browser';
+	import type { stringToFieldObject } from '#lib/utils';
 
 	// The single source of truth
 

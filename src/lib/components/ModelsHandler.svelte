@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { tick, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { capitalize, stringToFieldObject } from '$lib/utils';
-	// import Tooltip from '$lib/components/CReactiveTooltip.svelte';
-	import Tooltip from '$lib/utils/reactive-tooltip';
-	import ModelPermissions from '$lib/components/ModelsPermissions.svelte';
+	import { capitalize, stringToFieldObject } from '#lib/utils';
+	// import Tooltip from '#lib/components/CReactiveTooltip.svelte';
+	import Tooltip from '#lib/utils/reactive-tooltip';
+	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
 
 	let tooltip: Tooltip = new Tooltip();
 	// Track child component references per model name
@@ -508,7 +508,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	*,
 	*::before {
 		box-sizing: border-box;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// import CRInput from './CRInput.svelte';
-	import CRInput from '$lib/components/CRInput.svelte';
+	import CRInput from '#lib/components/CRInput.svelte';
 
 	// let snap = {
 	// 	id: 'ftykubqwlldijaw',

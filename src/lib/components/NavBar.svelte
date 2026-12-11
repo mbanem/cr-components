@@ -2,8 +2,8 @@
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	// import { selectRecordItems } from '$lib/utils';
-	import { navBars, navButtons } from '$lib/utils';
+	// import { selectRecordItems } from '#lib/utils';
+	import { navBars, navButtons } from '#lib/utils';
 
 	// console.log('page', page);
 	type ARGS = {
@@ -243,7 +243,6 @@
 
 <!-- svelte-ignore css_unused_selector -->
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.hidden {
 		display: none;
 	}

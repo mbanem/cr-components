@@ -87,7 +87,6 @@
 </h1>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	h1 {
 		display: flex;
 		gap: 1rem;

@@ -27,7 +27,7 @@
 
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 	import { page } from '$app/state'; // for $age.status code on actions
 
 	let pEl: HTMLParagraphElement;
@@ -156,7 +156,6 @@
 </ul>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.selected-cats {
 		width: 30rem;
 		height: 2rem; // more entries? 2.7rem

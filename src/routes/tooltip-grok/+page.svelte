@@ -9,7 +9,7 @@
 		THide,
 		TOnClose,
 		THovered
-	} from '$lib/types/tooltip-args';
+	} from '#lib/types/tooltip-args';
 
 	// the anchers that fire events for displaying tooltip
 	let btn1: HTMLButtonElement;
@@ -202,8 +202,10 @@
 					timeout: 0,
 					anchor: btn1
 				})
-				.show()}>on mouseenter & on click</button
+				.show()}
 	>
+		on mouseenter & on click
+	</button>
 	<button bind:this={btn2}>on mouseenter & mouseleave</button>
 	<button onmouseenter={showBoth}>Show both</button>
 </div>

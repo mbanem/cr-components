@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { vscode } from '$lib/utils/event-handler.browser';
+	import { vscode } from '#lib/utils/event-handler.browser';
 	import { onMount, tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { PageProps, PageData } from '../$types';
-	import CRModelsHandler from '$lib/components/ModelsHandler.svelte';
+	import CRModelsHandler from '#lib/components/ModelsHandler.svelte';
 
 	// let tooltip: Tooltip;
 	type Payload = Record<string, SelectedModels | Model | string[] | string>; // { route: string | null } = { route: null };

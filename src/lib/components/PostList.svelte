@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CRTooltip from '$lib/components/CRTooltip.svelte';
+	import CRTooltip from '#lib/components/CRTooltip.svelte';
 	let preferPos = $state<string>('top,left,right,bottom,');
 	const props = $derived({
 		delay: 250,
@@ -162,7 +162,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.post-container {
 		// border: 1px solid gray;
 		// border-radius: 8px;

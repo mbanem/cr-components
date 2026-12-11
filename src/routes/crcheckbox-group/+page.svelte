@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { SvelteSet, SvelteMap } from 'svelte/reactivity';
-	import CRCheckboxGroup from '$lib/components/CRCheckboxGroup.svelte';
-	import type { TBoxItem, TEntryValue, TEntryMap, value } from '$lib/types';
+	import CRCheckboxGroup from '#lib/components/CRCheckboxGroup.svelte';
+	import type { TBoxItem, TEntryValue, TEntryMap, value } from '#lib/types';
 	import { tick } from 'svelte';
 
 	const disabled = true;

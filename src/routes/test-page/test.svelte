@@ -1,5 +1,5 @@
 <script lang="ts">
-	import HoverableDetails from '$lib/components/HoverableDetails.svelte';
+	import HoverableDetails from '#lib/components/HoverableDetails.svelte';
 	let cbGroup = $state('');
 	let logGroups = $state([
 		{ id: 1, title: 'title 1', lines: ['line1', 'line2'], status: 'active', active: true },
@@ -47,14 +47,18 @@
 	onclick={(e: MouseEvent) => {
 		e.preventDefault();
 		isAboutActive = !isAboutActive;
-	}}>toggle About Page</button
+	}}
 >
+	toggle About Page
+</button>
 <button
 	onclick={(e: MouseEvent) => {
 		e.preventDefault();
 		isInstalling = !isInstalling;
-	}}>toggle is installing</button
+	}}
 >
+	toggle is installing
+</button>
 <div class="log-container">
 	{#each logGroups as group (group.id)}
 		<details open={true} class="log-group {group.status}" class:is-active={group.active}>

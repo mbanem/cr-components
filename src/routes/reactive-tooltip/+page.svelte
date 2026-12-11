@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Tooltip from '$lib/utils/reactive-tooltip';
+	import Tooltip from '#lib/utils/reactive-tooltip';
 	let tooltip: Tooltip = new Tooltip();
 	let togglingEl: HTMLDivElement;
 	let validateDbParams: HTMLDivElement;

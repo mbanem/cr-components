@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { setCssVarColor, capitalizeText } from '$lib/utils';
+	import { setCssVarColor, capitalizeText } from '#lib/utils';
 	import { getCountryCodesMap, type TCountryName, type TCountryCodes } from './countryCodesMap';
 
 	const commaKeyMessage = 'press comma key for extension';
@@ -97,9 +97,7 @@
 				s.reformat = '';
 				return true;
 			}
-		} catch (err: unknown) {
-			handleTryCatch(err, 'isPhoneFormatOK');
-		}
+		} catch (err: unknown) {}
 
 		return false;
 	}
@@ -132,9 +130,7 @@
 
 			s.reformat = '';
 			return dialCode ? `${dialCode} ${formatted}` : formatted;
-		} catch (err: unknown) {
-			handleTryCatch(err, 'formatPhoneNumber');
-		}
+		} catch (err: unknown) {}
 
 		return val;
 	}
@@ -150,9 +146,7 @@
 			v.caretStart = inputEl.selectionStart || 0;
 			v.caretEnd = inputEl.selectionEnd || 0;
 			v.inTheMiddle = v.caretStart < value.length && v.caretEnd < value.length;
-		} catch (err: unknown) {
-			handleTryCatch(err, 'updateStates');
-		}
+		} catch (err: unknown) {}
 	}
 
 	const REQUIRED = $derived(isRequired ? 'Entry is required' : '');
@@ -161,9 +155,7 @@
 			if (!allowCountryCodes) return REQUIRED;
 			inputEl?.offsetHeight;
 			return REQUIRED + ' (Ctrl+C for DialCode)';
-		} catch (err: unknown) {
-			handleTryCatch(err, '$derived.by() callback');
-		}
+		} catch (err: unknown) {}
 	}) as string;
 
 	let timer: ReturnType<typeof setTimeout>;
@@ -171,9 +163,7 @@
 		try {
 			// clearTimeout(timer!);
 			timeoutActionMsg = maxLengthMsg = '';
-		} catch (err: unknown) {
-			handleTryCatch(err, 'clearTimeoutMsgs');
-		}
+		} catch (err: unknown) {}
 	};
 	const errorMessage = $derived.by(() => {
 		if (!s.isDirty && !s.isFocused && !timeoutActionMsg) return '';
@@ -215,9 +205,7 @@
 			if (reportOn.includes(eventType) && onValueChange) {
 				onValueChange(value);
 			}
-		} catch (err: unknown) {
-			handleTryCatch(err, 'dispatchValue');
-		}
+		} catch (err: unknown) {}
 	}
 
 	function setPlaceholder(color = 'crimson') {
@@ -238,9 +226,7 @@
 			s.isDirty = true;
 			value = formatPhoneNumber(digits);
 			if (reportOn.includes('paste')) dispatchValue('paste');
-		} catch (err: unknown) {
-			handleTryCatch(err, 'handleDrop');
-		}
+		} catch (err: unknown) {}
 	}
 
 	function handleInput(e: Event) {
@@ -383,9 +369,7 @@
 				setCssVarColor('--cr-input-placeholder-color', 'crimson');
 			}
 			if (reportOn.includes('blur')) dispatchValue('blur');
-		} catch (err: unknown) {
-			handleTryCatch(err, 'handleBlur');
-		}
+		} catch (err: unknown) {}
 	}
 
 	function handleFocus(e: FocusEvent) {
@@ -394,9 +378,7 @@
 			if (v.phoneLength === 12 && v.caretStart === 12) s.isDirty = true;
 			setPlaceholder(!value ? 'crimson' : '0066cc');
 			if (reportOn.includes('focus')) dispatchValue('focus');
-		} catch (err: unknown) {
-			handleTryCatch(err, 'handleFocus');
-		}
+		} catch (err: unknown) {}
 	}
 
 	const countryCandidates = $derived.by(() => {

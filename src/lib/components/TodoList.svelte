@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { send, receive } from '$utils/transitions';
+	// import { send, receive } from '#utils/transitions';
 	import { flip } from 'svelte/animate';
-	import CRTooltip from '$components/CRTooltip.svelte';
+	import CRTooltip from '#components/CRTooltip.svelte';
 
 	type TSnippet = {
 		id: string;
@@ -202,7 +202,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.container {
 		display: grid;
 		width: 98vw;

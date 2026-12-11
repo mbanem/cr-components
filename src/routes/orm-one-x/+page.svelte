@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { vscode } from '$lib/utils/event-handler.browser';
+	import { vscode } from '#lib/utils/event-handler.browser';
 	import { onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import HoveringDetails from '$lib/components/HoverableDetails.svelte';
-	// import ConfigurationRequired from '$lib/components/ConfigurationRequired.svelte';
-	import Tooltip from '$lib/utils/reactive-tooltip';
-	import { anyMissing, sixHash } from '$lib/utils';
+	import HoveringDetails from '#lib/components/HoverableDetails.svelte';
+	// import ConfigurationRequired from '#lib/components/ConfigurationRequired.svelte';
+	import Tooltip from '#lib/utils/reactive-tooltip';
+	import { anyMissing, sixHash } from '#lib/utils';
 	/**
  * let cbGroup = $state('');
 	let logGroups = $state([

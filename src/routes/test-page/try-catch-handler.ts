@@ -1,4 +1,4 @@
-import { handleTryCatch } from '../../../ts-app/src/main';
+import { 
 import * as vscode from 'vscode'
 import * as path from 'path'
 
@@ -74,13 +74,13 @@ async function setupSupportFiles(): Promise<void> {
     const defaultHelpersContent = `
 /*
   try/catch block sends error object and a function name, in
-  which it is defined, to the handleTryCatch function, which
+  which it is defined, to the 
   outputs via console.log the function name and error message
   to reveal the function in which the error occurred.
 */
 
-export type THandleTryCatch = (err: unknown, info?: string) => void
-export const handleTryCatch = (err: unknown, info?: string) => {
+export type T
+export const 
   const msg = err instanceof Error ? err.message : String(err)
   console.error(info, msg)
 }
@@ -90,7 +90,7 @@ export const handleTryCatch = (err: unknown, info?: string) => {
     if (content) {
       const updatedContent = defaultHelpersContent + content
       if (!await writeFileContent(helpersUri, updatedContent)) {
-        channelShow(`Failed to define handleTryCatch in ${helpersUri.fsPath}`, true)
+        channelShow(`Failed to define 
       }
     } else {
       await writeFileContent(helpersUri, defaultHelpersContent)
@@ -175,8 +175,8 @@ function s() {
 }
 // Lightweight text/structure analysis instead of full compiler API parsing
 function inspectHandlerImplementation(content: string): { state: boolean; exported: boolean } {
-  const hasHandlerDef = /(?:function\s+handleTryCatch|const\s+handleTryCatch\s*=|let\s+handleTryCatch\s*=)/.test(content)
-  const isExported = /export\s+(?:function\s+handleTryCatch|const\s+handleTryCatch)/.test(content)
+  const hasHandlerDef = /(?:function\s+
+  const isExported = /export\s+(?:function\s+
   return { state: hasHandlerDef, exported: isExported }
 }
 
@@ -187,9 +187,9 @@ async function manageHookFiles(
   correctPath: string
 ): Promise<void> {
   const initTemplate = `
-//  ${CSType}-side global handleTryCatch definition
+//  ${CSType}-side global 
 export const init: ${CSType}Init = () => {
-  globalThis.handleTryCatch = handleTryCatch
+  globalThis.
 };`
 
   let updatedContent = content || ''
@@ -199,7 +199,7 @@ export const init: ${CSType}Init = () => {
     updatedContent = `import type { ${CSType}Init } from '@sveltejs/kit';\n` + updatedContent
   }
 
-  const handlerImportRegex = /import\s+\{\s*handleTryCatch\s*\}\s+from\s+['"]([^'"]+)['"];?/
+  const handlerImportRegex = /import\s+\{\s*
   const match = updatedContent.match(handlerImportRegex)
 
   if (match) {
@@ -207,14 +207,14 @@ export const init: ${CSType}Init = () => {
     if (currentPath !== correctPath) {
       updatedContent = updatedContent.replace(
         handlerImportRegex,
-        `import { handleTryCatch } from '${correctPath}';`
+        `import { 
       )
     }
   } else {
-    updatedContent = `import { handleTryCatch } from '${correctPath}';\n` + updatedContent
+    updatedContent = `import { 
   }
 
-  if (!updatedContent.includes('globalThis.handleTryCatch = handleTryCatch')) {
+  if (!updatedContent.includes('globalThis.
     if (!updatedContent.endsWith('\n')) {
       updatedContent += '\n'
     }
@@ -240,7 +240,7 @@ async function redeclareHandler(content: string): Promise<string> {
     .filter(line => !/(TH|h)andleTryCatch/.test(line))
     .join('\n')
 
-  // const newDeclaration = `export type THandleTryCatch = (err: unknown, info?: string) => void;\ndeclare global {\n\tvar handleTryCatch: THandleTryCatch;`
+  // const newDeclaration = `export type T
   if (/declare global\s*\{/.test(cleanContent)) {
     return cleanContent.replace(/declare global\s*\{/, declareGlobal)
   }
@@ -251,10 +251,10 @@ async function redeclareHandler(content: string): Promise<string> {
 async function manageAppDTsFile(uri: vscode.Uri, logLine: string) {
   channelShow('manageAppDTsFile')
   const content = await readFileContent(uri)
-  //   const newDeclare = `export type THandleTryCatch = typeof handleTryCatch
+  //   const newDeclare = `export type T
   // declare global {
   //   ${logLine}
-  //   var handleTryCatch: THandleTryCatch
+  //   var 
   // `
   if (content) {
     await writeFileContent(uri, await redeclareHandler(content))
@@ -289,7 +289,7 @@ async function inspectWorkspace(root: vscode.Uri): Promise<TInspectionResult> {
         vscode.window.showInformationMessage(`handlerPath is ${state.handlerFilePath}`, { modal: true }, 'OK')
         if (!state.handlerExported) {
           vscode.window.showInformationMessage(
-            `The handleTryCatch implementation is state at ${state.handlerFilePath} but is not exported. Please export it.`,
+            `The 
             { modal: true },
             'OK'
           )
@@ -343,7 +343,7 @@ async function wrapSelectedBlock(editor: vscode.TextEditor): Promise<void> {
   snippet.appendText(`${baseIndent}try {
 ${indentedBody}
 ${baseIndent}} catch (err: unknown) {
-${bodyIndent}handleTryCatch(err, '`)
+${bodyIndent}
   snippet.appendPlaceholder(funcName)
   snippet.appendText(`')
 ${baseIndent}}`
@@ -399,7 +399,7 @@ async function wrapTryCatch(): Promise<void> {
   }
 
   // is there any app.d.ts, global.d.ts or /routes/+layout.svelte
-  // where declare global { exists to held var handleTryCatch, log and err
+  // where declare global { exists to held var 
   const globalPath = await checkForGlobals(rootUri)
   // dTsLayoutOK
 
@@ -417,10 +417,10 @@ async function wrapTryCatch(): Promise<void> {
       logLine = (answer !== setupGlobalLog) ? '' :
         `var log: typeof console.log
   var err: typeof console.error;`
-      declareGlobal = `export type THandleTryCatch = typeof handleTryCatch
+      declareGlobal = `export type T
 declare global {
   ${logLine}
-  var handleTryCatch: THandleTryCatch
+  var 
 `;
 
       const appdtsUri = vscode.Uri.joinPath(rootUri, 'src', 'app.d.ts')

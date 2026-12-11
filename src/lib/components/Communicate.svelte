@@ -38,7 +38,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.container {
 		padding: 0 1rem;
 		border: 1px solid blue;

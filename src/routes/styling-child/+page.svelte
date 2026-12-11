@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Child from './Child.svelte';
-	import PostList from '$lib/components/PostList.svelte';
+	import PostList from '#lib/components/PostList.svelte';
 	type PostAuthor = {
 		id: string;
 		title: string;
@@ -15,7 +15,7 @@
 		role: string;
 		createdAt: Date;
 		updatedAt: Date;
-	}
+	};
 </script>
 
 <!-- Parent.svelte -->

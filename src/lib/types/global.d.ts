@@ -1,11 +1,11 @@
 // src/lib/types/global.d.ts (or inside app.d.ts)
-// import type { HandleTryCatchType } from '$lib/utils/helpers';
-// import { type THandleTryCatch } from '$lib/utils/helpers';
+// import type {
+// import { type T
 
 // declare global {
-//   type THandleTryCatch = typeof import('$lib/utils/helpers.ts').handleTryCatch;
+//   type T
 //   // This tells TS that globalThis has this property
-//   var handleTryCatch: THandleTryCatch;
+//   var
 // }
 
 // export { };

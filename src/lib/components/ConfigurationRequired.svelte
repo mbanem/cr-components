@@ -31,7 +31,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.config-warning-container {
 		@include container($caption: 'Configuration Required', $caption-color: brown);
 		max-width: 25.5em;

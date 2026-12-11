@@ -93,4 +93,4 @@ export type TZeroArgs<T extends (...args: any[]) => any> =
   ? T
   : never
   : never;
-// import type { TTooltipOptions , THovered, TPosition, TContent, TStick, TZeroArgs, TUserStyles, TShow, THide, TOnClose, } from '$lib/types/tooltip-args'
+// import type { TTooltipOptions , THovered, TPosition, TContent, TStick, TZeroArgs, TUserStyles, TShow, THide, TOnClose, } from '#lib/types/tooltip-args'

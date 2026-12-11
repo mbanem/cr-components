@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { globalVolume } from '$lib/utils/counter.svelte';
+	import { globalVolume } from '#lib/utils/counter.svelte';
 	import { set } from 'zod';
 	// Svelte 5 introduces the $derived and $effect runes, which instead determine the dependencies
 	// of their expressions when they are evaluated, not like $: when they are compiled
@@ -57,7 +57,6 @@ with last line rendering the total
 </section>
 
 <style lang="scss">
-  @use '../styles/mixins' as *;
 	pre {
 		margin: 0;
 		padding: 8px 1rem;

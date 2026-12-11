@@ -4,7 +4,7 @@
 
 	async function loadUsers() {
 		// One line instead of 5-6 lines of try/catch
-		const { data, error } = await handleTryCatch(() => fetch('/api/users'));
+		const { data, error } = await 
 
 		if (data) {
 			users = await data.json();

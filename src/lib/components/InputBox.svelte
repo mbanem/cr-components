@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 	import { onMount } from 'svelte';
 	type TExportValueOn = 'keypress' | 'keypress|blur' | 'enter' | 'blur' | 'enter|blur';
 	// import { setContext } from 'svelte';
@@ -245,7 +245,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	:root {
 		--INPUT-COMRUNNER-WIDTH: 16rem;
 		--INPUT-BOX-LABEL-TOP-POS: -1px;

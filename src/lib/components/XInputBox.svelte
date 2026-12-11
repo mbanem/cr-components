@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 	import { onMount } from 'svelte';
 	type TExportValueOn = 'keypress' | 'keypress|blur' | 'enter' | 'blur' | 'enter|blur';
 	// import { setContext } from 'svelte';

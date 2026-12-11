@@ -1,4 +1,4 @@
-import { vscode } from '$lib/utils/event-handler.browser';
+import { vscode } from '#lib/utils/event-handler.browser';
 import * as path from 'path';
 
 type TPaths = {

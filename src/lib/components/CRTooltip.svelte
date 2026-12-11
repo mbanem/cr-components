@@ -58,7 +58,7 @@ CRTooltip could accept the following props, though all are optional
 	import { type Snippet, onMount } from 'svelte';
 	import { cubicInOut } from 'svelte/easing'; // for animated transition
 	import type { EasingFunction } from 'svelte/transition';
-	import { sixHash } from '$lib/utils';
+	import { sixHash } from '#lib/utils';
 
 	// fade scale animation for displaying/hiding tooltip
 	export interface FadeScaleParams {

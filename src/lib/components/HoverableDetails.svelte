@@ -32,7 +32,6 @@
 </details>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	details {
 		color: var(--text-color);
 		transition: color 0.2s ease-in-out;

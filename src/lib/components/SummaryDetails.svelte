@@ -15,7 +15,6 @@
 </details>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	details * {
 		margin: 0;
 	}

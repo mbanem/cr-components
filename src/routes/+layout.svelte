@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	let { children } = $props();
-	import '$styles/components.scss';
+	import '#styles/components.scss';
 </script>
 
 <svelte:head>

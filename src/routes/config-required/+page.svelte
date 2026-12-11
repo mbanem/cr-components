@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ConfigurationRequired from '$lib/components/ConfigurationRequired.svelte';
+	import ConfigurationRequired from '#lib/components/ConfigurationRequired.svelte';
 </script>
 
 <div class="conf-required">

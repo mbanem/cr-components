@@ -1,7 +1,7 @@
 <script lang="ts">
 	//  components/CRInput.svelte
 	import { browser } from '$app/environment';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 	import { onMount } from 'svelte';
 	type TExportValueOn = 'keypress' | 'keypress|blur' | 'enter' | 'blur' | 'enter|blur';
 	type TInputType =
@@ -240,7 +240,6 @@
 </div>
 
 <style lang="scss">
-  @use '../styles/mixins' as *;
 	:root {
 		--INPUT-COMRUNNER-WIDTH: 16rem;
 		--INPUT-BOX-LABEL-TOP-POS: -1px;

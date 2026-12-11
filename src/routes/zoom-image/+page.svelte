@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { capitalizeText } from '$lib/utils';
+	import { capitalizeText } from '#lib/utils';
 	let images = ['bird.webp', 'cat.webp', 'lake.jpg', 'bridge.jpg', 'eiffel-tower.jpg'];
 	console.log('something');
 	// let boxSize = $state(25);
@@ -80,15 +80,15 @@
 			<div class="zoomed" style={zoomStyle()}></div>
 		{/if}
 	</div>
-	<label for="r"
-		>Zoom Box Size
+	<label for="r">
+		Zoom Box Size
 		<input id="r" type="range" min="1" max="70" bind:value={boxSize} list="values" />
 		<datalist id="values">
 			{#each [1, 2, 3, 4, 5, 6] as val}
 				<option value={val * 10} label={String(val * 10)}></option>
 			{/each}
-		</datalist></label
-	>
+		</datalist>
+	</label>
 </div>
 
 <style>

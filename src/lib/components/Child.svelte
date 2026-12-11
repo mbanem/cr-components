@@ -19,7 +19,6 @@
 
 <!-- svelte-ignore css_unused_selector -->
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.wrapper {
 		display: flex;
 		gap: 4px;

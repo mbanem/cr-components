@@ -148,7 +148,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.color-dialog-box {
 		display: inline-block;
 		color: lightgreen;

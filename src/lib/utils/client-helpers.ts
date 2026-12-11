@@ -1,4 +1,4 @@
-// import { type TPosition } from '$lib/types/tooltip-args'
+// import { type TPosition } from '#lib/types/tooltip-args'
 
 export const phoneFormat = 'in format xxx-xxx-xxxx, ext. xx';
 export const VALID_EVENTS = [

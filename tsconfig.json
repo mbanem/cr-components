@@ -1,5 +1,5 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"rewriteRelativeImportExtensions": true,
 		"allowJs": true,
@@ -11,11 +11,7 @@
 		"sourceMap": true,
 		"strict": true,
 		"moduleResolution": "bundler"
-		// "paths": {
-		// 	"$lib/*": ["src/lib/*"]
-		// }
 	},
+	"include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "*.ts", "*.js"],
 	"exclude": ["node_modules", ".vscode", "**/*.spec.ts", "**/*.test.ts"]
-	// "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte"]
-	// REMOVED: "include" and "exclude" arrays are deleted
 }

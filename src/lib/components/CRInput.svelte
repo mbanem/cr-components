@@ -1,7 +1,7 @@
 <script lang="ts">
 	//  components/CRInput.svelte
 	import { browser } from '$app/environment';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 	import { onMount } from 'svelte';
 	type TExportValueOn = 'keypress' | 'keypress|blur' | 'enter' | 'blur' | 'enter|blur';
 
@@ -239,7 +239,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.input-wrapper {
 		position: relative;
 		width: max-content;

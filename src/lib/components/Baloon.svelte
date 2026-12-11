@@ -36,7 +36,6 @@ Component Ballon.svelte accepts
 
 <!-- svelte-ignore css_unused_selector -->
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.wrapper {
 		display: flex;
 		align-items: flex-start;

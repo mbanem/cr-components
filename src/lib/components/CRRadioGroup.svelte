@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { SvelteSet, SvelteMap } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
-	import type { TRadioItem, TEntryMap, value } from '$lib/types';
+	import type { TRadioItem, TEntryMap, value } from '#lib/types';
 
 	type Props = {
 		caption?: string;
@@ -261,7 +261,6 @@
 </div>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.cr-input-container {
 		@include container();
 		width: 30.8rem;

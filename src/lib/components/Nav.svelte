@@ -35,7 +35,6 @@
 </nav>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	nav {
 		display: flex;
 		justify-content: left;

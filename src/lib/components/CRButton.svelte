@@ -66,7 +66,6 @@
 <button class="cr-class" on:click={() => goto(href)}> {title} </button>
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	.cr-class {
 		@include on-focus {
 			border: solid 2px #999;

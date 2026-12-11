@@ -6,7 +6,7 @@
 	let { paths, prevPath }: ARGS = $props();
 	// import { goto } from '$app/navigation';
 	import { goto } from '$app/navigation';
-	import * as utils from '$lib/utils';
+	import * as utils from '#lib/utils';
 
 	const followPath = (path: string) => {
 		if (path === prevPath.slice(1)) {
@@ -31,7 +31,6 @@
 {/each}
 
 <style lang="scss">
-	@use '../styles/mixins' as *;
 	a {
 		display: inline-block;
 		min-width: 5rem;

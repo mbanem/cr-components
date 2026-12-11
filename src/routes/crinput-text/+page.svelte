@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import CRInputText from './CRInputText.svelte';
-	import Tooltip from '$lib/components/CReactiveTooltip.svelte';
+	import Tooltip from '#lib/components/CReactiveTooltip.svelte';
 
 	let inputValue = $state('');
 	let isZoomed = $state(false);
