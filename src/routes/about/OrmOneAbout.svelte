@@ -10,6 +10,10 @@
 	}
 </script>
 
+<div class="mixin-test">
+	Testing the mixin
+	<div style="border:3px solid var(--drop-color); width:8rem;haight:4rem;">HELO THERE</div>
+</div>
 <p
 	class="video-link"
 	onclick={() => setVideo(comp)}
@@ -79,6 +83,11 @@
 </div>
 
 <style lang="scss">
+	.mixin-test {
+		@include container($caption: 'TEST');
+		color: var(--candidate-color);
+		background-color: vat(--candidate-bg-color);
+	}
 	.main {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);

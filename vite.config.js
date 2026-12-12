@@ -20,8 +20,8 @@ export default defineConfig({
 	css: {
 		preprocessorOptions: {
 			scss: {
-				loadPaths: [path.resolve('src/styles')],
-				additionalData: `@use "index.scss" as *;`
+				loadPaths: [path.resolve('src/lib/styles')],
+				additionalData: `@use "index" as *;`
 			}
 		}
 	}

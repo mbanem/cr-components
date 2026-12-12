@@ -3,7 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { applyTheme, getIcon, getInitialTheme, type Theme } from '#lib/utils/toggle-theme';
 	let { children } = $props();
-	import '#styles/components.scss';
+	import '#styles/themes.scss';
 </script>
 
 <svelte:head>

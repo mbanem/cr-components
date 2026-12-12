@@ -6,7 +6,7 @@
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*",
-		"#styles/*": "./src/styles/*",
+		"#styles/*": "./src/lib/styles/*",
 		"#utils/*": "./src/lib/utils/*",
 		"#components/*": "./src/lib/components/*"
 	},

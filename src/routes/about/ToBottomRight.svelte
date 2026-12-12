@@ -6,7 +6,8 @@
 	}
 	let buttonNotAllowed = false;
 	let inAction = false;
-	let appFeatures = $state('');
+	let appFeatures = $state<string[]>([]);
+	let hoveredComponent = $state<string | null>('test component');
 	let crComponents: string[] = $state([]);
 	const COMPONENTS = [
 		'CRActivity',
@@ -19,8 +20,23 @@
 		'CRSummaryDetails',
 		'CRTooltip'
 	];
+	let comp = 'test component';
 </script>
 
+<div class="component-row" class:is-highlighted={hoveredComponent === comp}></div>
+<!-- <div
+	class="component-row"
+	class:is-highlighted={hoveredComponent === comp}
+	style:background-color={hoveredComponent === comp ? 'cornsilk' : ''}
+>
+	We are waiting for theis with to get highlighted
+</div>
+<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
+	We are waiting for this text to get highlighted
+</div>
+<div class="component-row" class:is-highlighted={hoveredComponent === 'test component'}>
+	We are waiting for is equal to test component
+</div> -->
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -64,24 +80,34 @@
 {#snippet leftColumn()}
 	<div class="cr-left-column">
 		{@render appIncludes()}
-		<div class="embellishments" aria-hidden={true}>
+
+		<div class="embellishments">
 			{#each COMPONENTS as comp (comp)}
-				<div class="checkbox-item">
-					<label for={comp}>
-						<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
-						{comp} component
-					</label>
+				<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
+					<div class="checkbox-item">
+						<label for={comp}>
+							<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
+							{comp} component
+						</label>
+					</div>
+
+					<button
+						type="button"
+						class="camera"
+						aria-label={`Watch ${comp} component video`}
+						title={`Watch ${comp} video`}
+						onclick={() => setVideo(comp)}
+						onmouseenter={() => (hoveredComponent = comp)}
+						onmouseleave={() => (hoveredComponent = null)}
+						onfocus={() => (hoveredComponent = comp)}
+						onblur={() => (hoveredComponent = null)}
+					>
+						🎥
+					</button>
 				</div>
-				<p
-					class="camera"
-					onclick={() => setVideo(comp)}
-					onkeyup={() => setVideo(comp)}
-					aria-hidden={true}
-				>
-					🎥
-				</p>
 			{/each}
 		</div>
+
 		<div class="buttons-row">
 			<button
 				id="createBtnId"
@@ -110,10 +136,10 @@
 </div>
 
 <style lang="scss">
+	.component-row {
+		background-color: cornsilk; /* !important;*/
+	}
 	.spinner {
-		/*display: inine-block;
-		width: 1em;
-		height: 1em;*/
 		border: 3px solid #a1c1eb;
 		border-top-color: #1b4891;
 		border-radius: 50%;
@@ -125,7 +151,7 @@
 		}
 	}
 	.buttons-row {
-		margin: 10rem 0 0 13.5rem;
+		margin: 6rem 0 0 13.5rem;
 		#createBtnId {
 			display: inline-block;
 			outline: none;
@@ -188,39 +214,6 @@
 		}
 	}
 
-	.embellishments {
-		@include container($caption: 'Include Components');
-		background-color: var(--panel-bg-color);
-
-		position: relative;
-		display: flex;
-		// grid-template-columns: 2em 25rem 7rem;
-		// align-items: center;
-		width: 97.2%;
-		column-gap: 0.5rem;
-		row-gap: 0.1rem;
-		align-items: center;
-		padding: 8px 1rem;
-		border: 1px solid gray;
-		border-radius: 6px;
-		user-select: none;
-		.checkbox-item {
-			display: inline-block;
-			margin: 0;
-			padding: 0;
-			width: 13rem;
-			label {
-				width: 25rem;
-			}
-		}
-		p {
-			display: inline-block;
-			margin: 0 0 0 8rem;
-			padding: 0;
-			color: gray;
-			opacity: 0.8;
-		}
-	}
 	.notallowed {
 		opacity: 0.3;
 		cursor: not-allowed !important;
@@ -323,14 +316,75 @@
 		align-items: center;
 		justify-content: center;
 	}
-	.camera {
-		font-size: 16px;
-		background-color: var(--camera-background-color);
-		cursor: pointer;
-		&:hover {
+	.embellishments {
+		@include container($caption: 'Include Components');
+
+		background-color: var(--panel-bg-color);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: 97.2%;
+		gap: 2px;
+		padding: 8px 1rem;
+		border: 1px solid gray;
+		border-radius: 6px;
+		user-select: none;
+
+		.component-row {
+			display: flex;
+			align-items: center;
+			width: 100%;
+			min-height: 20px;
+			padding: 1px 5px;
+			border-radius: 4px;
+			transition: background-color 120ms ease;
+
+			&.is-highlighted {
+				background-color: var(--camera-background-color-focus);
+			}
+		}
+		.component-row.is-highlighted {
 			background-color: var(--camera-background-color-focus);
-			font-size: 26px;
+		}
+		.checkbox-item {
+			flex: 1;
+			min-width: 0;
+			margin: 0;
+			padding: 0;
+
+			label {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				cursor: pointer;
+			}
+		}
+
+		.camera {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex: 0 0 28px;
+			width: 28px;
+			height: 24px;
+			margin: 0;
+			padding: 0;
+			border: none;
 			border-radius: 50%;
+			background: transparent;
+			color: gray;
+			font-size: 16px;
+			cursor: pointer;
+
+			&:hover,
+			&:focus-visible {
+				background-color: var(--camera-background-color-focus);
+				outline: none;
+				transform: scale(1.25);
+			}
 		}
 	}
+	// .component-row.is-highlighted {
+	// 	background-color: cornsilk;
+	// }
 </style>

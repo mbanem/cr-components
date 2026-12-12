@@ -41,7 +41,8 @@
 	}
 	select {
 		position: absolute;
-		top: 1rem;
-		left: 24rem;
+		top: 4rem;
+		left: 34rem;
+		z-index: 9999;
 	}
 </style>
