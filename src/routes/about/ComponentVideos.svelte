@@ -1,26 +1,55 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	function createCRUDSupport() {}
 	function closetheApp() {}
-	function setVideo(comp: string) {
-		console.log('camera', comp);
-	}
+
 	let buttonNotAllowed = false;
 	let inAction = false;
 	let appFeatures = $state<string[]>([]);
 	let hoveredComponent = $state<string | null>(null);
 	let crComponents: string[] = $state([]);
+	let videoUris = $state<Record<string, string>>({});
+	let videoName = $state('');
+	let videoDialogEl = $state<HTMLDialogElement | null>(null);
 	const COMPONENTS = [
-		'CRActivity',
-		'CRCheckboxGroup',
-		'CRInput',
-		'CRPageTitleCombo',
-		'CRPhoneNumber',
-		'CRRadioGroup',
-		'CRSpinner',
-		'CRSummaryDetails',
-		'CRTooltip'
+		'CheckboxGroup',
+		'InputText',
+		'ModelsHandler',
+		'OrmOne',
+		'OrmThree',
+		'PhoneNumber',
+		'RadioGroup'
 	];
-	let comp = 'test component';
+	async function setVideo(name: string) {
+		videoName = `/videos/${name}.mp4`;
+		// Wait for Svelte 5 to update the DOM reactive markup based on the new videoName
+		await tick();
+		// Open modal once video name is set
+		videoDialogEl?.showModal();
+	}
+	function closeModal() {
+		videoDialogEl?.close();
+		videoName = '';
+	}
+	function handleDialogClick(e: MouseEvent) {
+		if (!videoDialogEl) {
+			return;
+		}
+
+		// Get the inner bounding rectangle of the dialog
+		const rect = videoDialogEl.getBoundingClientRect();
+
+		// Check if the click occurred OUTSIDE the dialog's visible boundaries (on the backdrop)
+		const isOutside =
+			e.clientX < rect.left ||
+			e.clientX > rect.right + 50 ||
+			e.clientY < rect.top ||
+			e.clientY > rect.bottom + 50;
+
+		if (isOutside) {
+			closeModal();
+		}
+	}
 </script>
 
 {#snippet appIncludes()}
@@ -120,6 +149,24 @@
 	</div>
 	<!-- <ModelsHandler {models} bind:selectedModels {isLoading} bind:userRoles {appName}></ModelsHandler> -->
 </div>
+<dialog
+	bind:this={videoDialogEl}
+	onclick={handleDialogClick}
+	onclose={() => {
+		videoName = '';
+	}}
+>
+	{#if videoName}
+		<div class="modal-content">
+			<button class="close-btn" onclick={closeModal} aria-label="Close modal">✕</button>
+			<video autoplay loop muted playsinline src={videoName}>
+				<track kind="captions" />
+			</video>
+		</div>
+	{:else if videoName}
+		<p>No video found for "{videoName}".</p>
+	{/if}
+</dialog>
 
 <style lang="scss">
 	.component-row {
