@@ -1,14 +1,9 @@
 <script lang="ts">
-	function createCRUDSupport() {}
-	function closetheApp() {}
-	function setVideo(comp: string) {
-		console.log('camera', comp);
-	}
-	let buttonNotAllowed = false;
-	let inAction = false;
-	let appFeatures = $state<string[]>([]);
-	let hoveredComponent = $state<string | null>('test component');
-	let crComponents: string[] = $state([]);
+	let comp = 'CRPhoneNnumber';
+	let hoveredComponent = $state<string | null>(null);
+	let messageId: HTMLDivElement | null = null;
+	let crComponents = $state<string[]>([]);
+	let ix = 1;
 	const COMPONENTS = [
 		'CRActivity',
 		'CRCheckboxGroup',
@@ -20,23 +15,19 @@
 		'CRSummaryDetails',
 		'CRTooltip'
 	];
-	let comp = 'test component';
+	let buttonNotAllowed = false;
+	let inAction = false;
+	let appFeatures = $state<string[]>([]);
+	function createCRUDSupport() {}
+	function closetheApp() {}
+	function setVideo(comp: string) {
+		if (!messageId) {
+			return;
+		}
+		messageId.innerText = +ix + ', ';
+	}
 </script>
 
-<div class="component-row" class:is-highlighted={hoveredComponent === comp}></div>
-<!-- <div
-	class="component-row"
-	class:is-highlighted={hoveredComponent === comp}
-	style:background-color={hoveredComponent === comp ? 'cornsilk' : ''}
->
-	We are waiting for theis with to get highlighted
-</div>
-<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
-	We are waiting for this text to get highlighted
-</div>
-<div class="component-row" class:is-highlighted={hoveredComponent === 'test component'}>
-	We are waiting for is equal to test component
-</div> -->
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -76,10 +67,9 @@
 		</div>
 	</div>
 {/snippet}
-
 {#snippet leftColumn()}
 	<div class="cr-left-column">
-		{@render appIncludes()}
+		<!-- {@render appIncludes()} -->
 
 		<div class="embellishments">
 			{#each COMPONENTS as comp (comp)}
@@ -127,7 +117,6 @@
 		</div>
 	</div>
 {/snippet}
-
 <div id="crudUIBlockId" class="cr-main-grid">
 	<div class="application-settings">
 		{@render leftColumn()}
@@ -136,9 +125,6 @@
 </div>
 
 <style lang="scss">
-	.component-row {
-		background-color: cornsilk; /* !important;*/
-	}
 	.spinner {
 		border: 3px solid #a1c1eb;
 		border-top-color: #1b4891;
@@ -194,6 +180,10 @@
 		align-items: start;
 		height: 100%;
 	}
+	.component-row {
+		color: var(--row-color); /* !important;*/
+		background-color: var(--row-bg-color); /* !important;*/
+	}
 	.cr-left-column {
 		@include container($caption: 'Application Settings');
 		position: relative;
@@ -205,186 +195,40 @@
 		background-color: var(--panel-bg-color);
 
 		label {
-			display: block;
-			color: var(--candidate-color);
+			display: inline-block;
+			// border: 1px solid blue;
+			background-color: var(--card);
 			cursor: pointer;
 		}
 		div {
 			display: block;
 		}
 	}
-
-	.notallowed {
-		opacity: 0.3;
-		cursor: not-allowed !important;
+	.is-highlighted {
+		color: var(--candidate-color);
+		background-color: var(--candidate-bg-color);
 	}
-	.app-labels {
-		color: var(--checkbox-label-color);
-		margin: 3px 0 3px 1rem;
-
-		&:last-of-type {
-			margin-bottom: 1rem;
-		}
-	}
-
-	.authentication,
-	.authorization {
-		@include container(
-			$caption: 'Authentication',
-			$padding: 0.5rem 1rem,
-			$left: 1rem,
-			$width: max-content
-		);
-		label {
-			cursor: pointer;
-		}
-		margin: 0.5rem 0 1rem 0;
-	}
-	.authorization {
-		@include container($caption: 'Authorization', $left: 0.5rem);
-		width: 16rem;
-	}
-	.authentication-authorization {
-		display: grid !important;
-		grid-template-columns: 11rem 14rem;
-		column-gap: 0.5rem;
-	}
-
-	.page-info {
-		@include page-info();
-	}
-	dialog {
-		border: 1px solid var(--vscode-widget-border, #454545);
-		border-radius: 8px;
-		background: var(--vscode-editor-background, #1e1e1e);
-		padding: 0;
-		box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-
-		/* Corner resize enabled */
-		resize: both;
-		overflow: auto;
-
-		/* Initial size limits */
-		width: fit-content;
-		height: fit-content;
-		min-width: 300px;
-		min-height: 200px;
-		max-width: 90vw;
-		max-height: 90vh;
-	}
-
-	dialog::backdrop {
-		background: rgba(0, 0, 0, 0.7);
-		backdrop-filter: blur(2px);
-	}
-	video {
-		display: block; /* Removes inline bottom gap */
-		width: auto;
-		height: auto;
-		/* Prevents oversized videos from breaking out of the viewport */
-		max-width: 90vw;
-		max-height: 90vh;
-	}
-	.modal-content {
-		position: relative;
-		width: 100%;
-		height: 100%;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.modal-content /*video*/ {
-		width: 100%;
-		height: 100%;
-		object-fit: contain; /* Keeps aspect ratio clean when resized */
-		display: block;
-	}
-
-	.close-btn {
-		position: absolute;
-		top: 8px;
-		right: 8px;
-		z-index: 10;
-		background: rgba(0, 0, 0, 0.6);
-		color: #fff;
-		border: none;
-		border-radius: 50%;
-		width: 28px;
-		height: 28px;
-		cursor: pointer;
+	camera {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-	}
-	.embellishments {
-		@include container($caption: 'Include Components');
+		flex: 0 0 28px;
+		width: 28px;
+		height: 24px;
+		margin: 0;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: transparent;
+		color: gray;
+		font-size: 16px;
+		cursor: pointer;
 
-		background-color: var(--panel-bg-color);
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		width: 97.2%;
-		gap: 2px;
-		padding: 8px 1rem;
-		border: 1px solid gray;
-		border-radius: 6px;
-		user-select: none;
-
-		.component-row {
-			display: flex;
-			align-items: center;
-			width: 100%;
-			min-height: 20px;
-			padding: 1px 5px;
-			border-radius: 4px;
-			transition: background-color 120ms ease;
-
-			&.is-highlighted {
-				background-color: var(--camera-background-color-focus);
-			}
-		}
-		.component-row.is-highlighted {
-			background-color: var(--camera-background-color-focus);
-		}
-		.checkbox-item {
-			flex: 1;
-			min-width: 0;
-			margin: 0;
-			padding: 0;
-
-			label {
-				display: flex;
-				align-items: center;
-				width: 100%;
-				cursor: pointer;
-			}
-		}
-
-		.camera {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			flex: 0 0 28px;
-			width: 28px;
-			height: 24px;
-			margin: 0;
-			padding: 0;
-			border: none;
-			border-radius: 50%;
-			background: transparent;
-			color: gray;
-			font-size: 16px;
-			cursor: pointer;
-
-			&:hover,
-			&:focus-visible {
-				background-color: var(--camera-background-color-focus);
-				outline: none;
-				transform: scale(1.25);
-			}
+		&:hover,
+		&:focus-visible {
+			background-color: var(--drag-color); //var(--camera-background-color-focus);
+			outline: none;
+			transform: scale(1.25);
 		}
 	}
-	// .component-row.is-highlighted {
-	// 	background-color: cornsilk;
-	// }
 </style>

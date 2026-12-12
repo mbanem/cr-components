@@ -1,23 +1,27 @@
+export type Theme = 'light' | 'dark';
 
-export type Theme = 'light' | 'dark'
-
-const THEME_KEY = 'cr-theme'
+const THEME_KEY = 'cr-theme';
 
 export function getInitialTheme(): Theme {
-  const saved = localStorage.getItem(THEME_KEY) as Theme | null
+	try {
+		const saved = localStorage.getItem(THEME_KEY) as Theme | null;
 
-  if (saved === 'light' || saved === 'dark') {
-    return saved
-  }
+		if (saved === 'light' || saved === 'dark') {
+			return saved;
+		}
 
-  return document.body.classList.contains('vscode-dark') ? 'dark' : 'light'
+		return document.body.classList.contains('vscode-dark') ? 'dark' : 'light';
+	} catch (err: unknown) {}
+	return 'light';
 }
 
 export function applyTheme(theme: Theme) {
-  document.documentElement.dataset.crTheme = theme
-  localStorage.setItem(THEME_KEY, theme)
+	try {
+		document.documentElement.dataset.crTheme = theme;
+		localStorage.setItem(THEME_KEY, theme);
+	} catch (err: unknown) {}
 }
 
 export function getIcon(theme: Theme) {
-  return theme === 'dark' ? '☀️' : '🌙'
+	return theme === 'dark' ? '☀️' : '🌙';
 }

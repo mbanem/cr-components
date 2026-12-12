@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
-	import { applyTheme, getIcon, getInitialTheme, type Theme } from '#lib/utils/toggle-theme';
+	import { applyTheme, getIcon, getInitialTheme, type Theme } from '#utils/toggle-theme';
 	let { children } = $props();
 	import '#styles/themes.scss';
+	let theme = $state<Theme>('light');
+	function toggleTheme() {
+		theme = theme === 'dark' ? 'light' : 'dark';
+		applyTheme(theme);
+	}
+	theme = getInitialTheme();
+	applyTheme(theme);
 </script>
 
 <svelte:head>
@@ -26,6 +33,9 @@
 	<!-- <a href={resolve('/tooltip')}>Reactive Tooltip</a> -->
 	<!-- <a href={resolve('/tooltip-grok')}>Reactive Grok Tooltip</a> -->
 	<a href={resolve('/models-handler')}>Models Handler</a>
+	<button class="icon-btn" onclick={toggleTheme} aria-label="Toggle theme">
+		<span class="icon">{getIcon(theme)}</span>
+	</button>
 </nav>
 <hr />
 {@render children()}
