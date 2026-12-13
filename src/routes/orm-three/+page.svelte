@@ -355,12 +355,13 @@
 		}
 	}
 	.buttons-row {
-		display: grid;
-		grid-template-columns: 10rem 4rem;
-		gap: 1rem;
 		position: absolute;
-		top: 24rem;
-		left: 5rem;
+		display: flex;
+		// display: grid;
+		// grid-template-columns: 10rem 4rem;
+		// gap: 1rem;
+		// top: 24rem;
+		// left: 5rem;
 		#createBtnId {
 			display: flex;
 			display: inline-block;

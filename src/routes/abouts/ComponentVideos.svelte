@@ -325,14 +325,14 @@
 		height: 100%;
 		display: flex;
 		flex-direction: column;
+		object-fit: contain; /* Keeps aspect ratio clean when resized */
 	}
 
-	.modal-content {
-		width: 100%;
-		height: 100%;
-		object-fit: contain; /* Keeps aspect ratio clean when resized */
-		display: block;
-	}
+	// .modal-content {
+	// 	width: 100%;
+	// 	height: 100%;
+	// 	display: block;
+	// }
 
 	.close-btn {
 		position: absolute;

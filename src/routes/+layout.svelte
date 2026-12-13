@@ -29,7 +29,7 @@
 	<a href={resolve('/orm-one')}>Orm One</a>
 	<a href={resolve('/orm-three')}>Orm Three</a>
 	<a href={resolve('/config-required')}>Config</a>
-	<a href={resolve('/about')}>About</a>
+	<a href={resolve('/abouts')}>Abouts</a>
 	<!-- <a href={resolve('/tooltip')}>Reactive Tooltip</a> -->
 	<!-- <a href={resolve('/tooltip-grok')}>Reactive Grok Tooltip</a> -->
 	<a href={resolve('/models-handler')}>Models Handler</a>
