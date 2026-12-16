@@ -3,18 +3,37 @@
 	import { onMount, tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { PageProps, PageData } from '../$types';
-	import CRModelsHandler from '#lib/components/ModelsHandler.svelte';
+	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
+	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
 
+	let hoveredComponent = $state<string | null>(null);
 	// let tooltip: Tooltip;
 	type Payload = Record<string, SelectedModels | Model | string[] | string>; // { route: string | null } = { route: null };
-	let { data, params }: PageProps = $props();
 
+	const COMPONENTS = [
+		'CheckboxGroup.mp4',
+		'InputText.mp4',
+		'ModelsHandler.mp4',
+		'OrmOne.mp4',
+		'OrmThree.mp4',
+		'PhoneNumber.mp4',
+		'RadioGroup.mp4'
+	];
 	let isActive = $state(false);
-	let models = $state<Models>({ ...data.models }); // avoid $derived as we use this one-time only
-	// console.log('data.enums', data.enums); // type TEnums = Record<string, Record<string, string>>;
+	// let { data, params }: PageData | PageProps = $props();
+	let { data } = $props();
+	let models = $state(
+		Object.fromEntries(
+			Object.entries(data.models).map(([k, v]) => [
+				k,
+				{ ...v, permissions: '', routeName: k.toLowerCase() }
+			])
+		)
+	);
+	// console.log(JSON.stringify(models, null, 2));
 	let isLoading = $state(true);
 	// let userRoles = ['USER', 'ADMIN', 'VISITOR', 'MODERTOR'];
-	let userRoles = Object.keys(Object.values(data.enums)[0] as TEnum).filter(Boolean);
+	let userRoles = $state(Object.keys(Object.values(data.enums)[0] as TEnum).filter(Boolean));
 	// console.log('+page props', userRoles);
 	setTimeout(() => {
 		isLoading = false;
@@ -31,28 +50,30 @@
 
 	let videoUris = $state<Record<string, string>>({});
 	let videoName = $state('');
-	let dialogEl = $state<HTMLDialogElement | null>(null);
-	async function setVideoName(name: string) {
-		console.log('[OrmThree] videoUris[videoName]', videoUris[videoName]);
-		console.log('[OrmThree] setVideoName', name, dialogEl);
-		videoName = `${name}Video`;
+	let videoDialogEl = $state<HTMLDialogElement | null>(null);
+
+	async function setVideo(name: string) {
+		// console.log('[OrmThree] videoUris[videoName]', videoUris[videoName]);
+		// console.log('[OrmThree] setVideo', name, videoDialogEl);
+		videoName = `/videos/${name}`;
+		console.log('OrmThree', videoName);
 		// Wait for Svelte 5 to update the DOM reactive markup based on the new videoName
 		await tick();
 		// Open modal once video name is set
-		dialogEl?.showModal();
+		videoDialogEl?.showModal();
 	}
 	function closeModal() {
-		dialogEl?.close();
+		videoDialogEl?.close();
 		videoName = '';
 	}
 	function handleDialogClick(e: MouseEvent) {
-		if (!dialogEl) {
+		if (!videoDialogEl) {
 			console.log('[OrmThree] handleDialogClick no dialogEL');
 			return;
 		}
 
 		// Get the inner bounding rectangle of the dialog
-		const rect = dialogEl.getBoundingClientRect();
+		const rect = videoDialogEl.getBoundingClientRect();
 
 		// Check if the click occurred OUTSIDE the dialog's visible boundaries (on the backdrop)
 		const isOutside =
@@ -74,15 +95,9 @@
 	// when any checkbox on a component model list is selected
 	// the component keeps this selectedModels in sync
 	// it is Record<ModelName,{routeName, permissions?}>(
-	let selectedModels = new SvelteMap<string, SelectedModel>();
+	let selectedModels = $state<SelectedModels>(new SvelteMap<string, SelectedModel>());
 	// // what components users want to include in newnly generated pages
-	let crComponents: string[] = $state([
-		'CRInput',
-		'CRSpinner',
-		'CRActivity',
-		'CRTooltip',
-		'CRSummaryDetails'
-	]);
+	let crComponents: string[] = $state([]);
 
 	// what authentication/authorization to implement should be optional?
 	let appFeatures: string[] = $state([]);
@@ -183,73 +198,41 @@
 			console.log('[OrmThree] onMount try/catch', err);
 		}
 	});
+	// let perm: SvelteMap<string, string> = $derived.by(() => {
+	// 	const perm = new SvelteMap<string, string>();
+	// 	for (const [k, v] of Object.entries(models)) {
+	// 		perm.set(k, v.permissions);
+	// 	}
+	// 	return perm;
+	// });
+	function renderPermissions() {
+		type Key = string;
+		const selected = Object.entries(models).reduce(
+			(acc, [key, model]) => {
+				if (model.permissions?.length > 0) {
+					acc[key as Key] = { routeName: key.toLowerCase(), permissions: model.permissions };
+				}
+				return acc;
+			},
+			{} as Record<Key, { routeName: string; permissions: string }>
+		);
+		console.log(JSON.stringify(selected));
+	}
+
+	// const permissions = Object.fromEntries(
+	// 	Object.entries(models)
+	// 		.filter(([key, model]) => model.permissions.length > 0)
+	// 		.map(([key, model]) => [key, model.permissions])
+	// );
 </script>
 
-<svelte:head>
+<!-- <svelte:head>
 	<title>CRUD Support</title>
-</svelte:head>
-
-<dialog
-	bind:this={dialogEl}
-	onclick={handleDialogClick}
-	onclose={() => {
-		videoName = '';
-	}}
->
-	{#if videoUris[videoName]}
-		{console.log('[OrmThree] videoUris[videoName]', videoUris[videoName])}
-		<div class="modal-content">
-			<button class="close-btn" onclick={closeModal} aria-label="Close modal">✕</button>
-
-			<video autoplay loop muted playsinline src={videoUris[videoName]}>
-				<track kind="captions" />
-			</video>
-		</div>
-	{:else}
-		{console.log('[OrmThree] no videoUris[videoName]')}
-	{/if}
-</dialog>
-
-{#snippet pagePurpose()}
-	<pre>
-  The main part of this page is on the right.
-
-  1) ORM Models -- table names,
-    a list of models/table-names from /prisma/schema.prisma parsed file.
-    Every model is presented in a row that can be expanded to show list
-      of fields/table-columns -- where some could be UI data-entry fields
-      and the others like userAuthToken, passwordHash, createdAt... are
-      not to be displayed to the users.
-      Rows contain:
-    - input box for naming routes, e.g. for model
-      {Object.keys(models)}[0]  route would be a folder under
-      /{appName}/routes/{Object.keys(models)[0]} if model is selected
-    - a checkbox to signal that model is selected for generating a route
-    - Model name
-    - Permissions -- when clicked opens a dropdown with UserKind from
-      enums found in schema.prisma, or if enums are not found the extension
-      uses the default enums: USER ADMIN MODERATOR VISITOR.
-  2) Extra Models
-    Some pages could be based on partial models that include only several
-    fields/columns like Login that includes only say email and password.
-    Extra model are added entering extra model name in the input box with
-    placeholder 'Add extra model' and selecting the 'add' button.
-    Model can be removed from the list by entering its name and selecting
-    remove and answering the Confirmation Box to allow the action.
-  3) Adding Fields to Extra Model(s)
-    When extra model(s) are defined then opening any ORM Model will show
-    tooltip like a radio-button group with Model Name beside when some
-    data-entry field is hovered allowing users to select the model and the
-    hovered field will be copied into selected extra model.
-    When more than on extra model is defined tooltip radio-button group
-    includes label 'Both' or 'All' if more then two extra models exist.
-  4)Create CRUD Support button is enabled when some or all models are
-    selected, and when clicked it sends selected page attributes for
-    page-by-page decoration selecting some additional attributes and/or
-    specific behavior offered by the extension, like what Components to
-    include in the given page.
-    </pre>
-{/snippet}
+</svelte:head> -->
+<!-- <p style="margin-left:1rem;">
+	models - reactive props {JSON.stringify(models['User'])}
+</p> -->
+<button onclick={renderPermissions}>permissions</button>
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -290,27 +273,34 @@
 	</div>
 {/snippet}
 
-{#snippet pageByPageMiddleColumn()}
+{#snippet leftColumn()}
 	<div class="cr-left-column">
 		{@render appIncludes()}
-		<div class="embellishments" role="presentation">
-			{#each ['CRInput', 'CRSpinner', 'CRActivity', 'CRTooltip', 'CRSummaryDetails'] as comp (comp)}
-				<div class="checkbox-item">
-					<label for={comp}>
-						<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
-						{comp}
-					</label>
+
+		<div class="embellishments">
+			{#each COMPONENTS as comp (comp)}
+				<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
+					<div class="checkbox-item">
+						<label for={comp}>
+							<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
+							{comp} component
+						</label>
+					</div>
+
+					<p
+						class="camera-icon"
+						aria-label={`Watch ${comp} component video`}
+						title={`Watch ${comp} video`}
+						onclick={() => setVideo(comp)}
+						onmouseenter={() => (hoveredComponent = comp)}
+						onmouseleave={() => (hoveredComponent = null)}
+					>
+						📽
+					</p>
 				</div>
-				<p
-					onclick={() => setVideoName(comp)}
-					onkeyup={() => setVideoName(comp)}
-					role="presentation"
-					style="cursor:pointer;"
-				>
-					show in action
-				</p>
 			{/each}
 		</div>
+
 		<div class="buttons-row">
 			<button
 				id="createBtnId"
@@ -318,32 +308,47 @@
 				style="font-size: 14px !important;cursor:pointer;margin:0'"
 				disabled={buttonNotAllowed}
 				class:notallowed={buttonNotAllowed}
+				aria-hidden={true}
 			>
-				<span style="display:inline-block;" class:spinner={inAction}></span>
-				Create CRUD Support
+				<span
+					class:spinner={inAction}
+					style="position:absolute;top:4px;left:0;display:inline-block;width: 1em;height: 1em;margin-left:4px;"
+				></span>
+				Continue
 			</button>
 			<button onclick={closetheApp} class="button-close">close</button>
 		</div>
 	</div>
 {/snippet}
-{#if isActive}
-	<div class="page-info">
-		{@render pagePurpose()}
-	</div>
-{/if}
+
 <div id="crudUIBlockId" class="cr-main-grid">
 	<div class="application-settings">
-		{@render pageByPageMiddleColumn()}
+		{@render leftColumn()}
 	</div>
-	<CRModelsHandler {models} bind:selectedModels bind:isLoading {userRoles} appName="Customers"
-	></CRModelsHandler>
+	<ModelsHandler bind:models bind:selectedModels {isLoading} bind:userRoles {appName}
+	></ModelsHandler>
 </div>
+<dialog
+	bind:this={videoDialogEl}
+	onclick={handleDialogClick}
+	onclose={() => {
+		videoName = '';
+	}}
+>
+	{#if videoName}
+		<div class="modal-content">
+			<button class="close-btn" onclick={closeModal} aria-label="Close modal">✕</button>
+			<video autoplay loop muted playsinline src={videoName}>
+				<track kind="captions" />
+			</video>
+		</div>
+	{:else if videoName}
+		<p>No video found for "{videoName}".</p>
+	{/if}
+</dialog>
 
 <style lang="scss">
 	.spinner {
-		display: inine-block;
-		width: 1em;
-		height: 1em;
 		border: 3px solid #a1c1eb;
 		border-top-color: #1b4891;
 		border-radius: 50%;
@@ -355,15 +360,11 @@
 		}
 	}
 	.buttons-row {
+		// margin: 6rem 0 0 13.5rem;
 		position: absolute;
-		display: flex;
-		// display: grid;
-		// grid-template-columns: 10rem 4rem;
-		// gap: 1rem;
-		// top: 24rem;
-		// left: 5rem;
+		top: 38rem;
+		left: 14rem;
 		#createBtnId {
-			display: flex;
 			display: inline-block;
 			outline: none;
 			border: 1px solid gray;
@@ -372,7 +373,8 @@
 			color: var(--candidate-color);
 			background-color: var(--candidate-bg-color);
 			width: max-content;
-			padding: 2px 1rem 2px 1rem;
+			padding: 2px 1rem 2px 1.3rem;
+			margin-left: auto;
 			cursor: pointer;
 		}
 		.button-close {
@@ -405,7 +407,7 @@
 		height: 100%;
 	}
 	.cr-left-column {
-		@include container($caption: 'Application Settings', $caption-color: var(--candidate-color));
+		@include container($caption: 'Application Settings');
 		position: relative;
 		border: 1px solid gray;
 		border-radius: 8px;
@@ -424,39 +426,10 @@
 		}
 	}
 
-	.embellishments {
-		@include container($caption: 'Include Components', $caption-color: var(--candidate-color));
-		background-color: var(--panel-bg-color);
-
-		position: relative;
-		display: grid;
-		grid-template-columns: minmax(2em, auto) 7rem;
-		align-items: center;
-		width: 97.2%;
-		column-gap: 0.5rem;
-		row-gap: 0.1rem;
-		align-items: center;
-		padding: 8px 1rem;
-		border: 1px solid gray;
-		border-radius: 6px;
-		user-select: none;
-		.checkbox-item {
-			display: inline-block;
-			margin: 0;
-			padding: 0;
-			width: 13rem;
-		}
-		p {
-			display: inline-block;
-			margin: 0;
-			padding: 0;
-			color: gray;
-			opacity: 0.8;
-		}
-	}
 	.notallowed {
 		opacity: 0.3;
 		cursor: not-allowed !important;
+		color: red;
 	}
 	.app-labels {
 		color: var(--checkbox-label-color);
@@ -471,7 +444,6 @@
 	.authorization {
 		@include container(
 			$caption: 'Authentication',
-			$caption-color: var(--candidate-color),
 			$padding: 0.5rem 1rem,
 			$left: 1rem,
 			$width: max-content
@@ -482,22 +454,16 @@
 		margin: 0.5rem 0 1rem 0;
 	}
 	.authorization {
-		@include container(
-			$caption: 'Authorization',
-			$caption-color: var(--candidate-color),
-			$left: 0.5rem
-		);
+		@include container($caption: 'Authorization', $left: 0.5rem);
 		width: 16rem;
 	}
 	.authentication-authorization {
+		/*  !important is necessary */
 		display: grid !important;
 		grid-template-columns: 11rem 14rem;
 		column-gap: 0.5rem;
 	}
 
-	.page-info {
-		@include page-info();
-	}
 	dialog {
 		border: 1px solid var(--vscode-widget-border, #454545);
 		border-radius: 8px;
@@ -510,8 +476,8 @@
 		overflow: auto;
 
 		/* Initial size limits */
-		width: auto;
-		height: auto;
+		width: fit-content;
+		height: fit-content;
 		min-width: 300px;
 		min-height: 200px;
 		max-width: 90vw;
@@ -522,13 +488,21 @@
 		background: rgba(0, 0, 0, 0.7);
 		backdrop-filter: blur(2px);
 	}
-
+	video {
+		display: block; /* Removes inline bottom gap */
+		width: auto;
+		height: auto;
+		/* Prevents oversized videos from breaking out of the viewport */
+		max-width: 90vw;
+		max-height: 90vh;
+	}
 	.modal-content {
 		position: relative;
 		width: 100%;
 		height: 100%;
 		display: flex;
 		flex-direction: column;
+		object-fit: contain; /* Keeps aspect ratio clean when resized */
 	}
 
 	.modal-content video {
@@ -545,7 +519,7 @@
 		z-index: 10;
 		background: rgba(0, 0, 0, 0.6);
 		color: #fff;
-		border: 1px solid yellow;
+		border: none;
 		border-radius: 50%;
 		width: 28px;
 		height: 28px;
@@ -553,5 +527,64 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+	}
+	.embellishments {
+		@include container($caption: 'Include Components');
+
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: 97.2%;
+		gap: 2px;
+		padding: 8px 1rem;
+		border: 1px solid gray;
+		border-radius: 6px;
+		user-select: none;
+
+		.component-row {
+			display: flex;
+			align-items: center;
+			width: 100%;
+			height: 22px;
+			padding: 1px 5px;
+			border-radius: 4px;
+			transition: background-color 120ms ease;
+			background-color: transparent;
+			color: var(--camera-color);
+			&.is-highlighted {
+				background-color: var(--camera-bg-color-focus);
+			}
+		}
+
+		.checkbox-item {
+			flex: 1;
+			min-width: 0;
+			margin: 0;
+			padding: 0;
+
+			label {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				cursor: pointer;
+			}
+		}
+
+		.camera-icon {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex: 0 0 28px;
+			margin: 0;
+			padding: 0;
+			border: none;
+			font-size: 26px;
+			cursor: pointer;
+
+			&:hover,
+			&:focus-visible {
+				outline: none;
+			}
+		}
 	}
 </style>

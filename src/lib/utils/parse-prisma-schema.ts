@@ -222,12 +222,12 @@ export function parsePrismaSchema(schemaContent: string): { models: Models; enum
 	// to be stuff in owning model
 	let fields: Field[] = [];
 	let modelMatch;
-	console.log('parsePrismaSchema', schemaContent.length);
+	// console.log('parsePrismaSchema', schemaContent.length);
 	try {
 		// extract model name and body holding all field descriptions
 		while ((modelMatch = modelRegex.exec(schemaContent)) !== null) {
 			const [, modelName, body] = modelMatch; // skip zero match item as it holds the whole search string
-			console.log('modelName', modelName);
+			// console.log('modelName', modelName);
 			const modelAttrs: string[] = [];
 			// Remove block comments /* ... */ first
 			const bodyWithoutBlocks = body.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -240,7 +240,7 @@ export function parsePrismaSchema(schemaContent: string): { models: Models; enum
 
 			// lines are trimmed already
 			for (let line of lines) {
-				console.log('line', line);
+				// console.log('line', line);
 				if (line.startsWith('//')) {
 					continue;
 				}

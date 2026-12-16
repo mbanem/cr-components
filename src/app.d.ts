@@ -44,6 +44,7 @@ declare global {
 		fields: Field[];
 		attrs?: string[];
 		permissions?: string;
+		routeName?: string;
 	};
 	export type RouteName = string;
 	export type ModelName = string;

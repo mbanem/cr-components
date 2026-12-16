@@ -4,7 +4,7 @@
 	function closetheApp() {}
 
 	let buttonNotAllowed = false;
-	let inAction = false;
+	let inAction = $state(false);
 	let appFeatures = $state<string[]>([]);
 	let hoveredComponent = $state<string | null>(null);
 	let crComponents: string[] = $state([]);
@@ -12,16 +12,17 @@
 	let videoName = $state('');
 	let videoDialogEl = $state<HTMLDialogElement | null>(null);
 	const COMPONENTS = [
-		'CheckboxGroup',
-		'InputText',
-		'ModelsHandler',
-		'OrmOne',
-		'OrmThree',
-		'PhoneNumber',
-		'RadioGroup'
+		'CheckboxGroup.mp4',
+		'InputText.mp4',
+		'ModelsHandler.mp4',
+		'OrmOne.mp4',
+		'OrmThree.mp4',
+		'PhoneNumber.mp4',
+		'RadioGroup.mp4'
 	];
 	async function setVideo(name: string) {
-		videoName = `/videos/${name}.mp4`;
+		videoName = `/videos/${name}`;
+		console.log('componentVideos', videoName);
 		// Wait for Svelte 5 to update the DOM reactive markup based on the new videoName
 		await tick();
 		// Open modal once video name is set
@@ -52,6 +53,7 @@
 	}
 </script>
 
+<p>hoveredComponent {hoveredComponent}</p>
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -106,19 +108,16 @@
 						</label>
 					</div>
 
-					<button
-						type="button"
+					<p
 						class="camera-icon"
 						aria-label={`Watch ${comp} component video`}
 						title={`Watch ${comp} video`}
 						onclick={() => setVideo(comp)}
 						onmouseenter={() => (hoveredComponent = comp)}
 						onmouseleave={() => (hoveredComponent = null)}
-						onfocus={() => (hoveredComponent = comp)}
-						onblur={() => (hoveredComponent = null)}
 					>
-						🎥
-					</button>
+						📽
+					</p>
 				</div>
 			{/each}
 		</div>
@@ -136,7 +135,7 @@
 					class:spinner={inAction}
 					style="position:absolute;top:4px;left:0;display:inline-block;width: 1em;height: 1em;margin-left:4px;"
 				></span>
-				Create CRUD Support
+				Continue
 			</button>
 			<button onclick={closetheApp} class="button-close">close</button>
 		</div>
@@ -169,9 +168,6 @@
 </dialog>
 
 <style lang="scss">
-	.component-row {
-		background-color: cornsilk; /* !important;*/
-	}
 	.spinner {
 		border: 3px solid #a1c1eb;
 		border-top-color: #1b4891;
@@ -184,7 +180,10 @@
 		}
 	}
 	.buttons-row {
-		margin: 6rem 0 0 13.5rem;
+		// margin: 6rem 0 0 13.5rem;
+		position: absolute;
+		top: 38rem;
+		left: 14rem;
 		#createBtnId {
 			display: inline-block;
 			outline: none;
@@ -284,9 +283,6 @@
 		column-gap: 0.5rem;
 	}
 
-	.page-info {
-		@include page-info();
-	}
 	dialog {
 		border: 1px solid var(--vscode-widget-border, #454545);
 		border-radius: 8px;
@@ -328,11 +324,12 @@
 		object-fit: contain; /* Keeps aspect ratio clean when resized */
 	}
 
-	// .modal-content {
-	// 	width: 100%;
-	// 	height: 100%;
-	// 	display: block;
-	// }
+	.modal-content video {
+		width: 100%;
+		height: 100%;
+		object-fit: contain; /* Keeps aspect ratio clean when resized */
+		display: block;
+	}
 
 	.close-btn {
 		position: absolute;
@@ -367,14 +364,14 @@
 			display: flex;
 			align-items: center;
 			width: 100%;
-			min-height: 20px;
+			height: 22px;
 			padding: 1px 5px;
 			border-radius: 4px;
 			transition: background-color 120ms ease;
 			background-color: transparent;
-
+			color: var(--camera-color);
 			&.is-highlighted {
-				background-color: var(--camera-background-color-focus);
+				background-color: var(--camera-bg-color-focus);
 			}
 		}
 
@@ -397,20 +394,15 @@
 			align-items: center;
 			justify-content: center;
 			flex: 0 0 28px;
-			width: 28px;
-			height: 24px;
 			margin: 0;
 			padding: 0;
 			border: none;
-			border-radius: 50%;
-			background: transparent;
-			font-size: 16px;
+			font-size: 26px;
 			cursor: pointer;
 
 			&:hover,
 			&:focus-visible {
 				outline: none;
-				transform: scale(1.25);
 			}
 		}
 	}

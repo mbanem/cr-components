@@ -18,6 +18,7 @@ declare global {
 	export type TDBAttrs = Record<(typeof DB_KEYS)[number], string>;
 
 	export type TAppSettings = Record<string, boolean>;
+	// SvelteMap is not TypeScript type so we have to intoruce the type
 	export type SvelteMap<K, V> = SvelteMap_<K, V>;
 	export { SvelteMap_ as SvelteMap };
 	export type Field = {
@@ -40,14 +41,11 @@ declare global {
 	export type ModelName = string;
 	export type EnumName = string;
 	export type Models = Record<string, Model>;
-	export type SelectedModel = Record<
-		ModelName,
-		{
-			routeName: string;
-			permissions?: string;
-		}
-	>;
-	export type SelectedModels = SvelteMap<RouteName, SelectedModel>;
+	// export type SelectedModel = {
+	// 	routeName: string;
+	// 	permissions?: string;
+	// };
+	// export type SelectedModels = SvelteMap<RouteName, SelectedModel>;
 	export type Components = string[];
 	export type Payload = Record<string, SelectedModels | Model | Components | string>; // { route: string | null } = { route: null };
 	export type TEnum = Record<string, string>;
@@ -88,7 +86,7 @@ declare global {
 		right: 'right',
 		below: 'below',
 		down: 'down',
-		left: 'left',
+		left: 'left'
 	} as const;
 	export type TStick = (typeof CStick)[keyof typeof CStick];
 	// export type DependencyType = 'dependencies' | 'devDependencies'

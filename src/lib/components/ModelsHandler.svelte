@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { capitalize, stringToFieldObject } from '#lib/utils';
+	import { capitalize, stringToFieldObject } from '../../lib/utils';
 	// import Tooltip from '#lib/components/CReactiveTooltip.svelte';
-	import Tooltip from '#lib/utils/reactive-tooltip';
+	import { Tooltip } from '../../lib/utils/reactive-tooltip';
 	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
 
 	let tooltip: Tooltip = new Tooltip();
@@ -23,17 +23,18 @@
 		models = $bindable({}),
 		selectedModels = $bindable({}),
 		isLoading = $bindable(false),
-		userRoles = [],
+		userRoles = $bindable([]),
 		appName
 	}: TProps = $props();
 
+	console.log(`[ModelsHandler] props ${JSON.stringify(models, null, 2)}`);
 	let cbGroup = $state<string[]>([]);
 	let rbGroup = $state('');
 	let openModelName = $state<string | null>(null);
 	let timer: ReturnType<typeof setTimeout> | null = null;
 
 	let tooltipBlockEl = $state<HTMLDivElement>();
-	let emptyModel: Model = { fields: [], attrs: [] };
+	let emptyModel: Model = { fields: [], attrs: [], routeName: '' };
 	let includeAll = 'All';
 	let newModelName = $state('');
 	let extraModels = new SvelteSet<string>();
@@ -70,17 +71,24 @@
 	// }
 
 	export const modelsPermissions = (modelName: string, model: Model) => {
-		console.log('ModelHandler.svelte modelsPermissions called', modelName, model.permissions);
+		// console.log(
+		// 	'[ModelsHandler] ModelHandler.svelte modelsPermissions called',
+		// 	modelName,
+		// 	model.permissions
+		// );
 		// 	modelName,
 		// 	model.permissions,
 		// 	cbGroup
 		// );
 		if (model.permissions) {
+			// console.log(`[ModelsHandler] inside modelsPermissions`);
 			if (!selectedModels.has(modelName)) {
+				// console.log(`[ModelsHandler] add permission ${JSON.stringify(model.permissions)}`);
 				selectedModels.set(modelName, model);
 			}
 		} else {
 			selectedModels.delete(modelName);
+			// console.log(`[ModelsHandler] remove permission ${JSON.stringify(model.permissions)}`);
 		}
 		// if (models[modelName]) {
 		// 	models[modelName].permissions = model.permissions;
@@ -91,6 +99,7 @@
 		cb.checked = model.permissions !== '';
 	};
 	export const exportModels = async (e?: Event) => {
+		console.log('EXPORT MODELS entry point');
 		if (e?.type === 'click') {
 			e.preventDefault();
 			const cb = e.target as HTMLInputElement;
@@ -216,13 +225,13 @@
 		extraModels.add(capName);
 		models = {
 			...models,
-			[capName]: emptyModel
+			[capName]: { ...emptyModel, routeName: capName }
 		};
 
 		newModelName = '';
-		if (Object.keys(selectedModels).length > 0) {
-			exportModels();
-		}
+		// if (Object.keys(selectedModels).length > 0) {
+		// 	exportModels();
+		// }
 	}
 
 	async function deleteModel(e: MouseEvent, targetModelName: string) {
@@ -251,9 +260,9 @@
 		// 	return;
 		// }
 		await deleteModel(e, capName);
-		setTimeout(() => {
-			exportModels();
-		}, 400);
+		// setTimeout(() => {
+		// 	exportModels();
+		// }, 400);
 	}
 
 	function removeExtraModelField(e: MouseEvent, modelName: string) {
@@ -267,9 +276,9 @@
 
 		model.fields = model.fields.filter((field) => field.name !== fieldName);
 		if (notDataEntryEl!) notDataEntryEl.style.opacity = '0';
-		if (Object.keys(selectedModels).length > 0) {
-			exportModels();
-		}
+		// if (Object.keys(selectedModels).length > 0) {
+		// 	exportModels();
+		// }
 	}
 
 	async function addExtraModels() {
@@ -326,7 +335,7 @@
 		} finally {
 			rbGroup = '';
 			if (target) target.checked = false;
-			if (Object.keys(selectedModels).length > 0) exportModels();
+			// if (Object.keys(selectedModels).length > 0) exportModels();
 		}
 	}
 
@@ -397,12 +406,12 @@
 
 {#snippet summaryDetailsModel(modelName: string, ix: number)}
 	{@const modely = models[modelName] as Model}
+	<!-- onchange={exportModels} -->
 	<div style="position:relative;">
 		<input
 			type="text"
 			id="route{modelName}"
-			value={modelName.toLowerCase()}
-			onchange={exportModels}
+			value={models[modelName].routeName?.toLowerCase()}
 			onmouseenter={willBeRouteName}
 			onmouseleave={() => {
 				clearTimeout(timer as NodeJS.Timeout);
@@ -410,13 +419,13 @@
 			}}
 			style="position:absolute;top:0;left:4px;color:var(--candidate-color);background-color:var(--candidate-bg-color);width:5rem;height:1rem;padding:0 0 0 5px;margin:4px 0 0 0;border:none;font-size:14px;"
 		/>
+		<!-- onclick={exportModels} -->
 		<input
 			type="checkbox"
 			style="position:absolute;top:0;left:6rem;"
 			value={modelName}
 			bind:group={cbGroup}
 			class="model-checkboxes"
-			onclick={exportModels}
 		/>
 		<details
 			open={openModelName === modelName}
@@ -472,11 +481,13 @@
 {/snippet}
 
 {#snippet summaryDetailsModels()}
-	<div bind:this={modelWrapperEl} class="model-wrapper">
-		{#each Object.entries(models) as [modelName], ix (modelName)}
-			{@render summaryDetailsModel(modelName, ix)}
-		{/each}
-	</div>
+	{#if !isLoading}
+		<div bind:this={modelWrapperEl} class="model-wrapper">
+			{#each Object.entries(models) as [modelName], ix (modelName)}
+				{@render summaryDetailsModel(modelName, ix)}
+			{/each}
+		</div>
+	{/if}
 {/snippet}
 
 <div class="container">

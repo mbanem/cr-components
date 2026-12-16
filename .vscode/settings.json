@@ -2,5 +2,6 @@
 	"collapse-terminal": {
 		"tasks": "pnpm ix, pnpm rr, pnpm check, pnpm dev"
 	},
+
 	"collapse-terminal.tasks": "pnpm ix, pnpm rr, pnpm check, pnpm dev"
 }

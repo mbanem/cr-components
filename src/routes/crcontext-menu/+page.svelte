@@ -44,4 +44,5 @@
 	{#if showMenu}
 		<ContextMenu bind:this={contextMenu} bind:showMenu />
 	{/if}
+	<p style="margin:5rem  0 0 40rem;font-size:30px;">📽📹🎥</p>
 </div>

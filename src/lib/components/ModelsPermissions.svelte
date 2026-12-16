@@ -41,7 +41,7 @@
 	}
 
 	function toggleRole(e: MouseEvent, model: string, role: string) {
-		console.log('toggleRole called', model, role);
+		// console.log('[ModelsPermissions] toggleRole called', model, role);
 		e.preventDefault();
 		let set = rolesMap.get(model);
 
