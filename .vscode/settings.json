@@ -2,6 +2,8 @@
 	"collapse-terminal": {
 		"tasks": "pnpm ix, pnpm rr, pnpm check, pnpm dev"
 	},
+	"editor.tabSize": 2,
+	"editor.detectIndentation": false,
 
 	"collapse-terminal.tasks": "pnpm ix, pnpm rr, pnpm check, pnpm dev"
 }

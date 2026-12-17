@@ -2,13 +2,12 @@
 	import { tick, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { capitalize, stringToFieldObject } from '../../lib/utils';
-	// import Tooltip from '#lib/components/CReactiveTooltip.svelte';
 	import { Tooltip } from '../../lib/utils/reactive-tooltip';
 	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
 
 	let tooltip: Tooltip = new Tooltip();
 	// Track child component references per model name
-	// when click on a modelname checkbox call openRolesSelector method on userRolesEls[modelName]
+	// click on a select modelname checkbox will call openRolesSelector method on userRolesEls[modelName]
 	let userRolesEls = $state<Record<string, ReturnType<typeof ModelPermissions>>>({});
 	// export type CBModels = Record<string, HTMLInputElement>;
 	export type TProps = {
@@ -27,7 +26,7 @@
 		appName
 	}: TProps = $props();
 
-	console.log(`[ModelsHandler] props ${JSON.stringify(models, null, 2)}`);
+	// console.log(`[ModelsHandler] props ${JSON.stringify(models, null, 2)}`);
 	let cbGroup = $state<string[]>([]);
 	let rbGroup = $state('');
 	let openModelName = $state<string | null>(null);
@@ -59,27 +58,7 @@
 	let messageColor = $derived(message === defaultMessage ? '' : 'color:tomato;');
 	const nuiRegex = new RegExp(`\\b@id|@defaults|@unique\\b`, 'g');
 
-	// function callback() {
-	// 	let perms: string = '';
-	// 	if (models) {
-	// 		for (const [k, v] of Object.entries(models)) {
-	// 			if (v.permissions) {
-	// 				perms += `\n ${k}: ${v.permissions}; `;
-	// 			}
-	// 		}
-	// 	}
-	// }
-
 	export const modelsPermissions = (modelName: string, model: Model) => {
-		// console.log(
-		// 	'[ModelsHandler] ModelHandler.svelte modelsPermissions called',
-		// 	modelName,
-		// 	model.permissions
-		// );
-		// 	modelName,
-		// 	model.permissions,
-		// 	cbGroup
-		// );
 		if (model.permissions) {
 			// console.log(`[ModelsHandler] inside modelsPermissions`);
 			if (!selectedModels.has(modelName)) {
@@ -90,9 +69,6 @@
 			selectedModels.delete(modelName);
 			// console.log(`[ModelsHandler] remove permission ${JSON.stringify(model.permissions)}`);
 		}
-		// if (models[modelName]) {
-		// 	models[modelName].permissions = model.permissions;
-		// }
 		const cb = modelWrapperEl?.querySelector(
 			`input[type=checkbox][value=${modelName}]`
 		) as HTMLInputElement;
@@ -112,7 +88,7 @@
 					cb.checked = false;
 					await tick();
 					if (userRolesEls[modelName]) {
-						// console.log('calling openRolesSelector', userRolesEls[modelName].openRolesSelector);
+						// checkbox cannot be selected be click -- it is checked by permissions when any is selected
 						userRolesEls[modelName].openRolesSelector(modelName);
 					}
 				}
@@ -136,9 +112,6 @@
 				};
 			}
 		}
-		// for (const [k, v] of Object.entries(selectedModels)) {
-		// 	console.log(k, v);
-		// }
 	};
 
 	function fieldAttrsClass(field: Field) {
@@ -235,34 +208,15 @@
 	}
 
 	async function deleteModel(e: MouseEvent, targetModelName: string) {
-		// tooltip.show(e, `Model "${targetModelName}" to be removed.`, 2000, 'above', {
-		// 	color: 'crimson',
-		// 	backgroundColor: '#fff0f0',
-		// 	border: '1px solid crimson'
-		// });
 		const confirmed = true;
 		if (confirmed) {
 			delete models[targetModelName];
-			// setTimeout(() => {
-			// 	exportModels();
-			// }, 400);
 		}
 	}
 
 	async function removeModel(e: MouseEvent) {
 		const capName = capitalize(newModelName);
-		// if (!capName) {
-		// 	showInputMessage(noModelName);
-		// 	return;
-		// }
-		// if (!models[capName]) {
-		// 	showInputMessage(notRegistered);
-		// 	return;
-		// }
 		await deleteModel(e, capName);
-		// setTimeout(() => {
-		// 	exportModels();
-		// }, 400);
 	}
 
 	function removeExtraModelField(e: MouseEvent, modelName: string) {
@@ -276,9 +230,6 @@
 
 		model.fields = model.fields.filter((field) => field.name !== fieldName);
 		if (notDataEntryEl!) notDataEntryEl.style.opacity = '0';
-		// if (Object.keys(selectedModels).length > 0) {
-		// 	exportModels();
-		// }
 	}
 
 	async function addExtraModels() {
@@ -355,9 +306,13 @@
 			tooltip.hide();
 		}
 	}
+	function setRouteName(e: FocusEvent, modelName: string) {
+		console.log('onChange', (e.currentTarget as HTMLInputElement).value, modelName);
+		models[modelName].routeName = (e.currentTarget as HTMLInputElement).value.toLowerCase();
+		console.log('read model routeName', models[modelName].routeName);
+	}
 </script>
 
-<!-- <button onclick={()=> userRolesEl.openRolesSelector()}>call openRolesSelector</button> -->
 {#snippet tooltipBlock(activeModelName: string)}
 	<div>
 		{#each extraModels as model (model)}
@@ -410,8 +365,9 @@
 	<div style="position:relative;">
 		<input
 			type="text"
-			id="route{modelName}"
-			value={models[modelName].routeName?.toLowerCase()}
+			id={`route${modelName}`}
+			value={models[modelName]?.routeName ?? ''}
+			onblur={(e: FocusEvent) => setRouteName(e, modelName)}
 			onmouseenter={willBeRouteName}
 			onmouseleave={() => {
 				clearTimeout(timer as NodeJS.Timeout);
@@ -419,9 +375,9 @@
 			}}
 			style="position:absolute;top:0;left:4px;color:var(--candidate-color);background-color:var(--candidate-bg-color);width:5rem;height:1rem;padding:0 0 0 5px;margin:4px 0 0 0;border:none;font-size:14px;"
 		/>
-		<!-- onclick={exportModels} -->
 		<input
 			type="checkbox"
+			onclick={exportModels}
 			style="position:absolute;top:0;left:6rem;"
 			value={modelName}
 			bind:group={cbGroup}

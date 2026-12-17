@@ -8,7 +8,7 @@
 		modelsPermissions: (modelName: string, model: Model) => void;
 	};
 	let { userRoles, modelName, models = $bindable(), modelsPermissions }: TProps = $props();
-	// model holds set of selected roles
+	// rolesMap holds set of selected roles
 	const rolesMap = new SvelteMap<string, SvelteSet<string>>();
 
 	// when dropdown is opened set the current selectedModelName
@@ -16,6 +16,8 @@
 	let dropdownEl: HTMLDivElement;
 	let wrapperEl: HTMLElement; // Scoped reference to this specific row wrapper
 
+	// called by ModelsHandler when its checkbox is clicked as it cannot
+	// be selected with no permissions, so we open permmissions dropdown
 	export function openRolesSelector(targetModelName: string) {
 		// console.log('openRolesSelector entry point', modelName);
 		if (targetModelName !== modelName) return;
@@ -23,11 +25,14 @@
 		let el = document.getElementById(modelName) as HTMLElement;
 		if (!el) return;
 		const span = (el.querySelector('.selectedRoles') as HTMLElement) || el;
-		roleSelected(span, targetModelName);
+		// this opens permissins dropdown when model's checkbox is clicked
+		openPermissionsDropdown(span, targetModelName);
 	}
 
-	async function roleSelected(el: HTMLElement, model: string) {
-		// console.log('role selected', model);
+	// drop down got role selected it should toggle selected role
+	// clear if already selected or selected otherwise
+	async function openPermissionsDropdown(el: HTMLElement, model: string) {
+		console.log('role selected', model);
 		selectedModelName = model;
 
 		if (dropdownEl && wrapperEl) {
@@ -41,7 +46,7 @@
 	}
 
 	function toggleRole(e: MouseEvent, model: string, role: string) {
-		// console.log('[ModelsPermissions] toggleRole called', model, role);
+		console.log('[ModelsPermissions] toggleRole called', model, role);
 		e.preventDefault();
 		let set = rolesMap.get(model);
 
@@ -78,8 +83,9 @@
 		onclick={(e: MouseEvent) => {
 			e.preventDefault();
 			const target = e.target as HTMLElement;
+			// this opens permissions dropdown when permissions label is clicked
 			if (target.classList.contains('selectedRoles') || target.closest('.role-list')) {
-				roleSelected(target, modelName);
+				openPermissionsDropdown(target, modelName);
 			}
 		}}
 		onmouseover={(e) => e.preventDefault()}

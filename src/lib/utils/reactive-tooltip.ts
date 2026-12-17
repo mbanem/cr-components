@@ -21,9 +21,14 @@ export class Tooltip {
 
 		this.tooltipEl.style.opacity = '0';
 		await new Promise((r) => setTimeout(r, 300));
-		this.tooltipEl.remove();
-		this.tooltipEl = undefined;
-		this.anchorRect = undefined;
+
+		try {
+			this.tooltipEl && this.tooltipEl.remove();
+			this.tooltipEl = undefined;
+			this.anchorRect = undefined;
+		} catch (err: unknown) {
+			handleTryCatch(err, 'fadeOutAndRemove');
+		}
 
 		// cleanup listeners
 		if (this.scrollHandler) {
@@ -167,7 +172,10 @@ export class Tooltip {
 		} else {
 			this.tooltipEl = content;
 		}
-
+		if (!this.tooltipEl) {
+			console.log('[reactive-tooltip] show -- no tooltipEl ');
+			return;
+		}
 		this.tooltipEl.classList.add('dynamic-tooltip');
 		Object.assign(this.tooltipEl.style, { position: 'fixed', opacity: '0' });
 

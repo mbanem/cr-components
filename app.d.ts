@@ -2,7 +2,9 @@
 // for information about these interfaces
 // import * as Types from '$lib/types/types';
 // import { SvelteMap as SvelteMap_ } from 'svelte/reactivity';
+export type THandleTryCatch = (err: unknown, info?: string) => void;
 declare global {
+	var handleTryCatch: THandleTryCatch;
 	export interface String {
 		capitalize(): string;
 	}
@@ -34,7 +36,12 @@ declare global {
 	export type Model = {
 		fields: Field[];
 		attrs?: string[];
+		// permissions in model not necessary in UI but server should stuff
+		// them in models when def selected  models from UI
 		permissions?: string;
+		// ModelsHandler set it as lowercased modelName as default
+		// in routName input boxes
+		routeName?: string;
 	};
 	export type TAppSettings = Record<string, boolean>;
 	export type RouteName = string;
@@ -46,6 +53,14 @@ declare global {
 	// 	permissions?: string;
 	// };
 	// export type SelectedModels = SvelteMap<RouteName, SelectedModel>;
+	export type SelectedModel = SvelteMap<
+		ModelName,
+		{
+			routeName: string;
+			permissions?: string;
+		}
+	>;
+	export type SelectedModels = SvelteMap<RouteName, SelectedModel>;
 	export type Components = string[];
 	export type Payload = Record<string, SelectedModels | Model | Components | string>; // { route: string | null } = { route: null };
 	export type TEnum = Record<string, string>;

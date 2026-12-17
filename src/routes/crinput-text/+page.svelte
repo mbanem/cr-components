@@ -30,7 +30,9 @@
 	console.log('printing from log');
 </script>
 
-<div style="max-width: 18rem; padding: 6px 1rem;">
+<div
+	style="position:relative;margin-left:1rem;max-width: 18rem; padding: 6px 1rem;border:1px solid blue;"
+>
 	<CRInputText
 		label="firstName"
 		reportOn="paste|keyup|Enter"
@@ -80,12 +82,13 @@
 
 <style lang="scss">
 	.thumbnail-wrapper {
-		position: absolute;
-		top: 0;
-		left: 0;
-		margin: 2rem 0 0 23rem;
-		position: relative;
+		// position: absolute;
+		// top: 0;
+		// left: 0;
+		margin: 2rem 0 0 8rem;
+		// position: relative;
 		display: inline-block;
+		border: 1px solid red;
 	}
 	.thumbnail-img {
 		margin: 0 0 0 4rem;
@@ -95,9 +98,9 @@
 	}
 	%overlay-dimensions {
 		position: absolute;
-		top: 0px;
-		left: -314px;
-		width: 479px;
+		top: 3.7rem;
+		left: 3rem;
+		width: 260px;
 		height: auto;
 		aspect-ratio: 400 / 300;
 		border-radius: 8px;

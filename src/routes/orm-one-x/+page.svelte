@@ -95,18 +95,6 @@
 
 	// let pEl: HTMLParagraphElement
 	// begin of parsing progress rawLine for kind ot output
-	// what does this page do handler
-	type TProps = {
-		pageInfo: TCallbackFunc;
-	};
-	let { pageInfo = $bindable() }: TProps = $props();
-	let isActive = $state(false);
-
-	function handlePageInfo() {
-		isActive = isActive ? false : true;
-	}
-	pageInfo = handlePageInfo as TCallbackFunc;
-	// end of what does this page do handler
 
 	const inputStyle = `
     display: block;

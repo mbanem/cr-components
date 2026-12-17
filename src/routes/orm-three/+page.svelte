@@ -4,10 +4,13 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { PageProps, PageData } from '../$types';
 	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
+	// import Confirmation from '#lib/components/Confirmation.svelte';
+	import Modal from '#lib/components/ModalDlg.svelte';
 	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
 
 	let hoveredComponent = $state<string | null>(null);
 	// let tooltip: Tooltip;
+	// Payload could include Model as item as ExtraModels are not known at server-side
 	type Payload = Record<string, SelectedModels | Model | string[] | string>; // { route: string | null } = { route: null };
 
 	const COMPONENTS = [
@@ -19,9 +22,16 @@
 		'PhoneNumber.mp4',
 		'RadioGroup.mp4'
 	];
+	let modalEl: HTMLDialogElement;
+	let answer = $state('');
+	let showModal = $state(false);
+	// function handleAnswer(answer:string{
+	// 	confirmation=answer
+	// });
 	let isActive = $state(false);
 	// let { data, params }: PageData | PageProps = $props();
 	let { data } = $props();
+	// permissions are not used in UI? TODO
 	let models = $state(
 		Object.fromEntries(
 			Object.entries(data.models).map(([k, v]) => [
@@ -30,22 +40,14 @@
 			])
 		)
 	);
-	// console.log(JSON.stringify(models, null, 2));
 	let isLoading = $state(true);
 	// let userRoles = ['USER', 'ADMIN', 'VISITOR', 'MODERTOR'];
 	let userRoles = $state(Object.keys(Object.values(data.enums)[0] as TEnum).filter(Boolean));
 	// console.log('+page props', userRoles);
 	setTimeout(() => {
-		isLoading = false;
+		isLoading = false; // simulation of getting data from server
 	}, 1000);
-	// type TProps = {
-	// 	pageInfo: TCallbackFunc;
-	// };
-	// let { pageInfo = $bindable() }: TProps = $props();
-	function handlePageInfo() {
-		isActive = isActive ? false : true;
-	}
-	// pageInfo = handlePageInfo as TCallbackFunc;
+
 	console.log('[OrmThree] entry point');
 
 	let videoUris = $state<Record<string, string>>({});
@@ -53,8 +55,6 @@
 	let videoDialogEl = $state<HTMLDialogElement | null>(null);
 
 	async function setVideo(name: string) {
-		// console.log('[OrmThree] videoUris[videoName]', videoUris[videoName]);
-		// console.log('[OrmThree] setVideo', name, videoDialogEl);
 		videoName = `/videos/${name}`;
 		console.log('OrmThree', videoName);
 		// Wait for Svelte 5 to update the DOM reactive markup based on the new videoName
@@ -88,13 +88,12 @@
 	}
 
 	let appName = $state('');
-	// const vscode = acquireVsCodeApi()
-	// console.log('models', models??'no models')
+
 	let inAction = $state(false);
 	// NOTE selectedModels are maintained by CRModelPermissionHandler
-	// when any checkbox on a component model list is selected
+	// when any checkbox on a component model list is selected by permissions
 	// the component keeps this selectedModels in sync
-	// it is Record<ModelName,{routeName, permissions?}>(
+	// it is Record<ModelName,{routeName, permissions?}> list of selectedModels
 	let selectedModels = $state<SelectedModels>(new SvelteMap<string, SelectedModel>());
 	// // what components users want to include in newnly generated pages
 	let crComponents: string[] = $state([]);
@@ -104,9 +103,26 @@
 
 	function getPayload() {
 		if (selectedModels.size === 0) {
+			// without selected models CRComponents can be copied into /lib/components,
+			// navbas, theme toggler, authentication and authorization be installed
+			// so we should ask user if it is the intention
+			console.log(`to showConfirmation`);
+			showModal = true;
+			if (answer === 'Cancel') {
+				console.log(`showModal Cancel`);
+				return;
+			}
+			console.log(`showModal not Cancel`);
 			return selectedModels;
 		}
 
+		console.log(`to showModal`);
+		modalEl.showModal();
+		if (answer === 'Cancel') {
+			console.log(`showConfirmation Cancel`);
+			return;
+		}
+		console.log(`showConfirmation answer`, answer);
 		let payload: Payload = {};
 		if (crComponents.length) {
 			payload['crComponents'] = $state.snapshot(crComponents);
@@ -205,33 +221,26 @@
 	// 	}
 	// 	return perm;
 	// });
-	function renderPermissions() {
-		type Key = string;
-		const selected = Object.entries(models).reduce(
-			(acc, [key, model]) => {
-				if (model.permissions?.length > 0) {
-					acc[key as Key] = { routeName: key.toLowerCase(), permissions: model.permissions };
-				}
-				return acc;
-			},
-			{} as Record<Key, { routeName: string; permissions: string }>
-		);
-		console.log(JSON.stringify(selected));
+	function getSelectedModels() {
+		const selected: Record<string, { routeName: string; permissions: string }> = {};
+		for (const [key, value] of Object.entries(models)) {
+			if (value.permissions) {
+				// console.log(`getSelected`, value.routeName);
+				selected[key] = { routeName: value.routeName, permissions: value.permissions.trim() };
+			}
+		}
+		return selected;
 	}
 
-	// const permissions = Object.fromEntries(
-	// 	Object.entries(models)
-	// 		.filter(([key, model]) => model.permissions.length > 0)
-	// 		.map(([key, model]) => [key, model.permissions])
-	// );
+	function renderPermissions() {
+		console.log('renderPermissions', JSON.stringify(getSelectedModels(), null, 2));
+	}
 </script>
 
 <!-- <svelte:head>
 	<title>CRUD Support</title>
 </svelte:head> -->
-<!-- <p style="margin-left:1rem;">
-	models - reactive props {JSON.stringify(models['User'])}
-</p> -->
+
 <button onclick={renderPermissions}>permissions</button>
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
@@ -347,7 +356,55 @@
 	{/if}
 </dialog>
 
+<dialog bind:this={modalEl}>
+	{#snippet header()}
+		{videoName}
+	{/snippet}
+	<div class="modal">
+		<p style="color:brown;padding:0;margin:0 0 6px 0;">
+			Without selected models the extension could
+		</p>
+		<pre>
+1) install selected components into /lib/components/
+2) if theme icon is selected navbar will be created
+3) if navbar is selected log-in/out buttons are included
+4) install selected type authentication
+5) install selected type authorization
+6) if 4/5 is selected a fake-user with email/password 
+    as a VISITOR will be established</pre>
+	</div>
+</dialog>
+
 <style lang="scss">
+	.modal {
+		color: navy;
+		background-color: aliceblue;
+		padding: 0.5rem 1rem;
+		border: 1px solid gray;
+		border-radius: 8px;
+		width: max-content;
+		font-weight: 400;
+		margin: 3rem auto;
+		pre {
+			font-size: 15px;
+			font-weight: 400;
+			font-family: georgia serif;
+			padding: 0;
+			margin: 0;
+		}
+		button {
+			padding: 0;
+			width: 4rem;
+			margin-left: 6px;
+			height: 1.2rem;
+			line-height: 0.8rem;
+			font-size: 14px !important;
+			opacity: 0.6;
+			&:first-child {
+				margin-left: 12rem;
+			}
+		}
+	}
 	.spinner {
 		border: 3px solid #a1c1eb;
 		border-top-color: #1b4891;
