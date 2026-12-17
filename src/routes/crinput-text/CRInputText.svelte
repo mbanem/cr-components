@@ -9,7 +9,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { setCssVarColor } from '#lib/utils/client-helpers';
+	import { setCssVarColor } from '#lib/utils/client-helpers.js';
 
 	const VALID_EVENTS = [
 		'Enter',

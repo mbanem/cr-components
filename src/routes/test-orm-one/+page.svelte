@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import HoveringDetails from '#lib/components/HoverableDetails.svelte';
-	import Tooltip from '#lib/utils/reactive-tooltip';
+	import Tooltip from '#lib/utils/reactive-tooltip.js';
 	// import { tick } from 'svelte';
 	import { getClasifiedPackages } from './fetch-npm-packages';
 

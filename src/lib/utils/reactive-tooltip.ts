@@ -2,7 +2,7 @@ type TStick = 'left' | 'right' | 'above' | 'below';
 type TPosition = { x: number; y: number };
 type THovered = MouseEvent | HTMLElement | TPosition;
 
-export class Tooltip {
+export default class Tooltip {
 	private tooltipEl: HTMLElement | undefined;
 	private anchorRect: DOMRect | TPosition | undefined;
 	private preferredStick: TStick = 'above';

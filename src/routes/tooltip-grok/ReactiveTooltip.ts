@@ -9,9 +9,9 @@ import type {
 	TShow,
 	THide,
 	TOnClose
-} from '#lib/types/tooltip-args';
-import { isTPosition } from '#lib/utils/client-helpers';
-import { ThemeState } from '#lib/utils/theme.svelte';
+} from '#lib/types/tooltip-args.js';
+import { isTPosition } from '#lib/utils/client-helpers.js';
+import { ThemeState } from '#lib/utils/theme.svelte.js';
 import { tick } from 'svelte';
 
 // CRreactiveTooltip constructor arguments

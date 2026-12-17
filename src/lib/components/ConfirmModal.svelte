@@ -23,7 +23,7 @@
 		});
 	}
 
-	function settle(result: boolean) {
+	export function settle(result: boolean) {
 		resolvePromise?.(result);
 		resolvePromise = null;
 		contentSnippet = null;
@@ -53,37 +53,22 @@
 	{:else}
 		<p>{textMessage}</p>
 	{/if}
-
-	<div class="actions">
-		<button type="button" onclick={() => settle(true)}>OK</button>
-		<button type="button" onclick={() => settle(false)}>Cancel</button>
-	</div>
 </dialog>
 
 <style lang="scss">
 	.confirm-dialog {
-		max-width: 34rem;
-		padding: 1rem 1.25rem;
-		border: 1px solid #999;
-		border-radius: 6px;
-		background: #f7f7f7;
-		color: #1b367d;
+		border: none;
+		padding: 0;
+		margin: 6rem auto;
+		background: transparent;
+		box-shadow: none;
+		outline: none;
+		max-width: none;
+		max-height: none;
+		overflow: none;
 
-		&::backdrop {
-			background: rgba(0, 0, 0, 0.45);
-		}
-	}
-
-	.actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: 0.75rem;
-		margin-top: 1rem;
-
-		button {
-			min-width: 5.5rem;
-			padding: 0.3rem 0.9rem;
-			cursor: pointer;
-		}
+		/* Optional but often useful */
+		color: inherit;
+		font: inherit;
 	}
 </style>

@@ -2,12 +2,12 @@
 	import { tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { setCssVarColor, capitalizeText } from '#lib/utils';
+	import { setCssVarColor, capitalizeText } from '#lib/utils/client-helpers.js';
 	import {
 		getCountryCodesMap,
 		type TCountryName,
 		type TCountryCodes
-	} from '#lib/utils/countryCodesMap';
+	} from '#lib/utils/countryCodesMap.js';
 
 	const commaKeyMessage = 'press comma key for extension';
 	const phoneFormat = 'in format xxx-xxx-xxxx, ext. xx\nwith text-overflow: ellipsis;';
