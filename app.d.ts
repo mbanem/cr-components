@@ -60,7 +60,7 @@ declare global {
 			permissions?: string;
 		}
 	>;
-	export type SelectedModels = SvelteMap<RouteName, SelectedModel>;
+	export type SelectedModels = SvelteMap<RouteName, SelectedModel | Model>;
 	export type Components = string[];
 	export type Payload = Record<string, SelectedModels | Model | Components | string>; // { route: string | null } = { route: null };
 	export type TEnum = Record<string, string>;

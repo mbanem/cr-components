@@ -27,7 +27,7 @@
 4) install selected type authentication
 5) install selected type authorization
 6) if 4/5 is selected a fake-user with email/password 
-    as a VISITOR will be established</pre>
+    as a VISITOR will be established if missing</pre>
 		<div>
 			<button onclick={() => noModelsDialog.settle(true)}>OK</button>
 			<button onclick={() => noModelsDialog.settle(false)} style="text-align:center;">

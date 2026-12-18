@@ -50,6 +50,9 @@
 
 	console.log('[OrmThree] entry point');
 
+	let cbGroup = $state<string[]>([]);
+	let rbAuthentication = $state('token-based JWT');
+	let rbAuthorization = $state('Bearer Tokens');
 	let videoUris = $state<Record<string, string>>({});
 	let videoName = $state('');
 	let videoDialogEl = $state<HTMLDialogElement | null>(null);
@@ -93,8 +96,8 @@
 	// NOTE selectedModels are maintained by CRModelPermissionHandler
 	// when any checkbox on a component model list is selected by permissions
 	// the component keeps this selectedModels in sync
-	// it is Record<ModelName,{routeName, permissions?}> list of selectedModels
-	let selectedModels = $state<SelectedModels>(new SvelteMap<string, SelectedModel>());
+	let selectedModels = $state<SvelteMap<string, Model>>(new SvelteMap<string, SelectedModel>());
+	let extraModels = $state(new SvelteMap<string, Model>());
 	// // what components users want to include in newnly generated pages
 	let crComponents: string[] = $state([]);
 
@@ -113,7 +116,7 @@
 				return;
 			}
 			console.log(`showModal not Cancel`);
-			return selectedModels;
+			// return selectedModels;
 		}
 
 		console.log(`to showModal`);
@@ -164,13 +167,15 @@
 			command: 'close'
 		});
 	}
+	const exclude = 'Exclude';
+	let buttonNotAllowed = $derived(
+		selectedModels.size === 0 &&
+			appFeatures.length === 0 &&
+			crComponents.length === 0 &&
+			rbAuthentication === exclude &&
+			rbAuthorization === exclude
+	);
 
-	// let buttonNotAllowed = $derived(selectedModels.size === 0) as boolean;
-	let buttonNotAllowed = false;
-	$effect(() => {
-		console.log(selectedModels.size);
-		buttonNotAllowed = selectedModels.size === 0;
-	});
 	onMount(() => {
 		try {
 			console.log('[OrmThree] postMessage "ready" to extension');
@@ -242,6 +247,9 @@
 </svelte:head> -->
 
 <button onclick={renderPermissions}>permissions</button>
+<!--sm {JSON.stringify(selectedModels,null,2)} 
+ aut {rbAuthentication}
+rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == allow {buttonNotAllowed} -->
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -254,27 +262,17 @@
 
 	<div class="authentication-authorization">
 		<div class="authentication">
-			{#each ['pasword-based', 'multi-factor MFA', 'certificate-based', 'token-based JWT', 'Exlude'] as auth (auth.slice(0, 4))}
+			{#each ['pasword-based', 'multi-factor MFA', 'certificate-based', 'token-based JWT', exclude] as auth (auth.slice(0, 4))}
 				<label>
-					<input
-						type="radio"
-						name="authentication"
-						value={auth}
-						checked={auth === 'token-based JWT'}
-					/>
+					<input type="radio" name="authentication" value={auth} bind:group={rbAuthentication} />
 					{auth}
 				</label>
 			{/each}
 		</div>
 		<div class="authorization">
-			{#each ['JSON Web Tokens JWT', 'API Keys', 'Bearer Tokens', 'Digest Authentication', 'Mutual TLS', 'Exclude'] as auth (auth.slice(0, 4))}
+			{#each ['JSON Web Tokens JWT', 'API Keys', 'Bearer Tokens', 'Digest Authentication', 'Mutual TLS', exclude] as auth (auth.slice(0, 4))}
 				<label>
-					<input
-						type="radio"
-						name="authorization"
-						value={auth}
-						checked={auth === 'Bearer Tokens'}
-					/>
+					<input type="radio" name="authorization" value={auth} bind:group={rbAuthorization} />
 					{auth}
 				</label>
 			{/each}
@@ -334,8 +332,7 @@
 	<div class="application-settings">
 		{@render leftColumn()}
 	</div>
-	<ModelsHandler bind:models bind:selectedModels {isLoading} bind:userRoles {appName}
-	></ModelsHandler>
+	<ModelsHandler bind:models {isLoading} bind:cbGroup bind:userRoles {appName}></ModelsHandler>
 </div>
 <dialog
 	bind:this={videoDialogEl}

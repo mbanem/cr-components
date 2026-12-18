@@ -12,7 +12,7 @@
 	// export type CBModels = Record<string, HTMLInputElement>;
 	export type TProps = {
 		models: Models;
-		selectedModels: SelectedModels;
+		cbGroup: string[];
 		isLoading: boolean;
 		userRoles: string[];
 		appName: string;
@@ -20,14 +20,13 @@
 
 	let {
 		models = $bindable({}),
-		selectedModels = $bindable({}),
+		cbGroup = $bindable(),
 		isLoading = $bindable(false),
 		userRoles = $bindable([]),
 		appName
 	}: TProps = $props();
 
 	// console.log(`[ModelsHandler] props ${JSON.stringify(models, null, 2)}`);
-	let cbGroup = $state<string[]>([]);
 	let rbGroup = $state('');
 	let openModelName = $state<string | null>(null);
 	let timer: ReturnType<typeof setTimeout> | null = null;
@@ -59,16 +58,15 @@
 	const nuiRegex = new RegExp(`\\b@id|@defaults|@unique\\b`, 'g');
 
 	export const modelsPermissions = (modelName: string, model: Model) => {
-		if (model.permissions) {
-			// console.log(`[ModelsHandler] inside modelsPermissions`);
-			if (!selectedModels.has(modelName)) {
-				// console.log(`[ModelsHandler] add permission ${JSON.stringify(model.permissions)}`);
-				selectedModels.set(modelName, model);
-			}
-		} else {
-			selectedModels.delete(modelName);
-			// console.log(`[ModelsHandler] remove permission ${JSON.stringify(model.permissions)}`);
-		}
+		// if (model.permissions) {
+		// console.log(`[ModelsHandler] inside modelsPermissions`);
+		// 	if (!selectedModels.has(modelName)) {
+		// 		// console.log(`[ModelsHandler] add permission ${JSON.stringify(model.permissions)}`);
+		// 		selectedModels.set(modelName, model);
+		// } else {
+		// 	selectedModels.delete(modelName);
+		// 	// console.log(`[ModelsHandler] remove permission ${JSON.stringify(model.permissions)}`);
+		// }
 		const cb = modelWrapperEl?.querySelector(
 			`input[type=checkbox][value=${modelName}]`
 		) as HTMLInputElement;
@@ -88,7 +86,7 @@
 					cb.checked = false;
 					await tick();
 					if (userRolesEls[modelName]) {
-						// checkbox cannot be selected be click -- it is checked by permissions when any is selected
+						// checkbox cannot be selected by click -- it is checked by permissions when any is selected
 						userRolesEls[modelName].openRolesSelector(modelName);
 					}
 				}
@@ -97,19 +95,19 @@
 			// console.log('click event', cb.checked, modelName);
 			return;
 		}
-		selectedModels = {};
+		// selectedModels = {};
 		await tick();
-		for (const modelName of cbGroup) {
+		for (const [modelName, model] of Object.entries(models)) {
 			// console.log('loop', modelName);
 			const routeInput = modelWrapperEl?.querySelector(`#route${modelName}`) as HTMLInputElement;
 			const routeName = routeInput?.value ?? modelName.toLowerCase();
 			const permissions = models[modelName]?.permissions as string;
-			if (!selectedModels[routeName]) {
-				selectedModels[routeName] = {};
-				(selectedModels[routeName] as SelectedModel)[modelName] = {
-					routeName,
-					permissions
-				};
+
+			if (routeName) {
+				model.routeName = routeName;
+			}
+			if (permissions) {
+				model.permissions = permissions;
 			}
 		}
 	};
@@ -203,7 +201,7 @@
 
 		newModelName = '';
 		// if (Object.keys(selectedModels).length > 0) {
-		// 	exportModels();
+		exportModels();
 		// }
 	}
 
@@ -349,6 +347,10 @@
 	{tooltipMessage}
 </div>
 
+<!-- permissions are bound to their model
+		and rendered when their parent summary is
+		rendered in the models handler model list
+-->
 {#snippet permissions(modelName: string)}
 	<ModelPermissions
 		bind:this={userRolesEls[modelName]}
