@@ -32,4 +32,7 @@ export class RadioGroup<T extends string = string> {
 	reset(): void {
 		this.selected = this.initial;
 	}
+	joinValues(separator = ' '): string {
+		return [...this.options].join(separator);
+	}
 }
