@@ -177,7 +177,7 @@
 				<span class:spinner={isInstalling}></span>
 				Install Packages
 			</button>
-			<button onclick={closetheApp} class="button-close">close</button>
+			<button class="button-close">close</button>
 		</div>
 		<pre class="raw-lines">{rawLines}</pre>
 	</div>
@@ -237,7 +237,7 @@
 			{/each}
 			<div class="button-wrapper">
 				{#if existingDbParts && !paramsAreValid}
-					{@render shouldDeleteDbObjects()}
+					<!-- {@render shouldDeleteDbObjects()} -->
 				{/if}
 
 				<!-- <button
@@ -305,7 +305,7 @@
 			color: var(--candidate-color);
 		}
 		.progress {
-			width: Z0%;
+			width: 20%;
 		}
 	}
 	.logs {

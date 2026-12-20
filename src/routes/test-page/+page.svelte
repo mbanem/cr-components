@@ -5,7 +5,7 @@
 	FC.enabled = true;
 	console.log(FC.enabled);
 
-	FC.allowed = 'schema.prisma';
+	FC.allowe = 'schema.prisma';
 	console.log(FC.allowed);
 
 	FC.init(true, ['enabled.doc', 'disabled.doc', 'delete.me']);

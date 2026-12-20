@@ -1,16 +1,23 @@
-<script lang="ts">
-	import CheckboxList, {
-		CheckboxGroup,
-		normalizeOption
-	} from '#lib/components/CheckboxList.svelte';
-	import RadioList, { RadioGroup } from '#lib/components/RadioList.svelte';
+<script module lang="ts">
+	import { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
+	export { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
+	// checkbox/radio group expects {label:string, value:string } for label
+	// and for chackbox value, but when only one string is specified it uses
+	// it for both prepared by the normalizeOption
+	export function normalizeOption(item: TCROptionItem): { label: string; value: string } {
+		return typeof item === 'string' ? { label: item, value: item } : item;
+	}
+</script>
 
+<script lang="ts">
+	import RadioList, { RadioGroup } from '#lib/components/RadioList.svelte';
 	// common options type form chackbox and radion groups
-	type TCROptionItem = string | { label: string; value: string };
+	// type TCROptionItem = string | { label: string; value: string };
 	// function normalizeOption(item: TCROptionItem): { label: string; value: string } {
 	// 	return typeof item === 'string' ? { label: item, value: item } : item;
 	// }
 
+	let hoveredComponent = $state<string | null>('');
 	// checkbox group options
 	const cbOptions = [
 		'Gemini',
@@ -43,6 +50,7 @@
 	function render() {
 		// console.log('Selected:', cbGroup.array, cbGroup.selected);
 		console.log('Selected:', rbGroup.joinValues(', '), rbGroup.selected);
+		console.log('isMercedes selected?', rbGroup.is('B200'));
 	}
 </script>
 
@@ -51,8 +59,27 @@
 <p>Count: {cbGroup.count}</p>
 <p>Selected: {cbGroup.join(', ')}</p>
 
+{#snippet row(item)}
+	<div
+		class="component-row"
+		class:is-highlighted={hoveredComponent === item.value}
+		style="display:grid;grid-template-columns:18rem 10rem 2rem;align-items:center;"
+	>
+		<label>
+			<input type="checkbox" value={item.value} />
+			{item.label}
+		</label>
+		<p
+			onmouseenter={() => (hoveredComponent = item.value)}
+			onmouseleave={() => (hoveredComponent = null)}
+			style="width:10rem;"
+		>
+			<span class="camera-icon">📽</span>
+		</p>
+	</div>
+{/snippet}
 <div class="cb-wrapper">
-	<CheckboxList options={cbOptions} bind:cbGroup class="styled-list" />
+	<CheckboxList {options}></CheckboxList>
 </div>
 <div class="rb-wrapper">
 	<RadioList options={rbOptions} bind:rbGroup class="styled-list" />

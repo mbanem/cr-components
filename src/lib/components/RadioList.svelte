@@ -47,15 +47,18 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+		// margin-top: 0.5rem;
 		input {
 			cursor: pointer;
+			// height: 0.8rem !important;
 		}
 	}
-
 	label {
 		display: flex;
-		align-items: center;
-		gap: 0.4rem;
+		justify-content: flex-start;
+		align-items: flex-start;
+		gap: 0.3rem;
+		height: 1rem;
 		cursor: pointer;
 	}
 </style>

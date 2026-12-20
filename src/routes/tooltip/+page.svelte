@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ReactiveTooltip } from './ReactiveTooltip';
-	import type { ITooltipOptions } from './ReactiveTooltip';
-	import type { TShowHide, THovered, TStick, TLaunchEvent, TOnClose } from './ReactiveTooltip';
+
+	import type {
+		ReactiveTooltip,
+		ITooltipOptions,
+		TShowHide,
+		THovered,
+		TStick,
+		TLaunchEvent,
+		TOnClose
+	} from './CRReactiveTooltip';
 
 	// ---------- CRREactiveTooltip.ts ------------------
 	let tip1: ReactiveTooltip | undefined = undefined;

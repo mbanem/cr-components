@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fade } from 'svelte/transition';
 	import HoverableDetails from '#lib/components/HoverableDetails.svelte';
 	let cbGroup = $state('');
 	let logGroups = $state([

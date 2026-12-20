@@ -1,16 +1,5 @@
-import { vscode } from '#lib/utils/event-handler.browser.js';
+import * as vscode from 'vscode';
 import * as path from 'path';
-
-type TPaths = {
-	root: vscode.Uri;
-	env: vscode.Uri;
-	pending: vscode.Uri;
-	schema: vscode.Uri;
-	notVerified: vscode.Uri;
-	components: vscode.Uri;
-};
-let paths: TPaths;
-const root = await getWorkspaceRootUri();
 
 type FCFile = string | vscode.Uri;
 type FCFiles = FCFile | readonly FCFile[];
@@ -20,19 +9,12 @@ type FCEntry = {
 	uri: vscode.Uri;
 	fileName: string;
 };
-paths = {
-	root: root,
-	env: vscode.Uri.joinPath(root, '.env'),
-	pending: vscode.Uri.joinPath(root, 'prisma', 'installORMPartTwoPending.txt'),
-	schema: vscode.Uri.joinPath(root, 'prisma', 'schema.prisma'),
-	notVerified: vscode.Uri.joinPath(root, 'prisma', 'pendingSchemaVerification.txt'),
-	components: vscode.Uri.joinPath(root, 'src', 'lib', 'components')
-} as TPaths;
 
 export class FC {
 	private static _enabled = false;
 	// basename as a key and value as file dual type
 	private static _files = new Map<string, FCEntry>();
+	private static root: vscode.Uri;
 
 	static get enabled(): boolean {
 		return FC._enabled;
@@ -42,6 +24,9 @@ export class FC {
 		FC._enabled = value;
 	}
 
+	static initialize(root: vscode.Uri) {
+		this.root = root;
+	}
 	// -------- file representations --------
 	static get uris(): ReadonlySet<vscode.Uri> {
 		// return uris
@@ -58,38 +43,52 @@ export class FC {
 		const items = Array.isArray(files) ? files : [files];
 
 		for (const file of items) {
-			const uri = typeof file === 'string' ? vscode.Uri.joinPath(paths.root, file) : file;
+			const uri = typeof file === 'string' ? vscode.Uri.joinPath(this.root, file) : file;
 
 			const entry: FCEntry = {
 				uri,
 				fileName: path.basename(uri.fsPath)
 			};
-
+			const fileName = path.basename(uri.fsPath);
 			// map uses filename as a key and a value is filename dual type
-			FC._files.set(uri.toString(), entry);
+			FC._files.set(fileName, entry);
 		}
+		FC._enabled = true;
 	}
 
 	// -------- enable and register --------
 	// TODO what if FC.files is not empty
-	static set enable(files: FCFiles) {
-		FC.files(files);
+	static set allowe(files: FCFiles) {
+		FC.files = files;
 		FC.enabled = true;
 	}
 
 	// -------- lookup --------
 
 	static isAllowed(uri: FCFile): boolean {
-		if (!FC._enabled) return false;
+		if (!FC._enabled) {
+			return false;
+		}
 
 		return (
-			FC._files.has(uri.toString()) ||
-			[...FC._files.values()].some((f) => f.fileName === path.basename(uri.fsPath))
+			FC._files.has(uri as string) ||
+			[...FC._files.values()].some((f) => f.fileName === path.basename((uri as vscode.Uri).fsPath))
 		);
 	}
 
 	// -------- clear --------
 
+	static remove(uri: FCFile): string | null {
+		if (uri instanceof String) {
+			FC._files.delete(uri as string);
+			return uri as string;
+		} else {
+			const fileName = path.basename((uri as vscode.Uri).fsPath);
+			FC._files.delete(fileName);
+			return fileName;
+		}
+		return null;
+	}
 	static clear(): void {
 		FC._files.clear();
 		FC._enabled = false;

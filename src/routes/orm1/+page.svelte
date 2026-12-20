@@ -9,8 +9,16 @@
 	import { anyMissing, sixHash } from '#lib/utils/helpers.browser.js';
 	import type { stringToFieldObject } from '#lib/utils/client-helpers.js';
 
+	let follow: string;
+	let depEl: HTMLDetailsElement;
+	let devDepEl: HTMLDetailsElement;
+	// let checkThisEl: HTMLDetailsElement;
+	// let otherLinesEl: HTMLDetailsElement;
 	// The single source of truth
 
+	function appendLine(el: HTMLDetailsElement, line: string) {
+		el.innerText += line + '\n';
+	}
 	let out = $state<OutputMessages>({
 		node_modules: [],
 		devDependencies: [],
@@ -74,11 +82,11 @@
 	let isInstalling = $state(false);
 	let isOpen = $state(false);
 	let logs: { type: 'stdout' | 'stderr'; text: string }[] = $state([]);
-	// let progressLineEl: HTMLParagraphElement
-	// let nodeModulesEl: HTMLDetailsElement
-	// let checkThisEl: HTMLDetailsElement
-	// let otherLinesEl: HTMLDetailsElement
-	// let dbParamsBlockEl: HTMLDivElement
+	let progressLineEl: HTMLParagraphElement;
+	let nodeModulesEl: HTMLDetailsElement;
+	let checkThisEl: HTMLDetailsElement;
+	let otherLinesEl: HTMLDetailsElement;
+	let dbParamsBlockEl: HTMLDivElement;
 
 	let progressCollector = $state<Record<string, string[]>>({});
 	// let continueButton: HTMLButtonElement
@@ -344,8 +352,8 @@
 							progressMsg = rl.slice(10).trim();
 							progressCollector[m[0]].push(progressMsg);
 						}
-						p[m[0]] = rl.trim();
-						switch (m[0]) {
+						// p[m[0]] = rl.trim();
+						switch (m[0] ?? '') {
 							case 'Progress:':
 								progressLineEl.innerText = rl;
 								break;
@@ -811,6 +819,12 @@ Package Manager e.g. pnpm.
 	<button onclick={() => (paramsAreValid = !paramsAreValid)}>toggle paramsAreValid</button>
 	<button onclick={() => (configRequired = !configRequired)}>toggle confog required</button>
 </div>
+<p bind:this={progressLineEl} />
+<details bind:this={nodeModulesEl}></details>
+<details bind:this={otherLinesEl}></details>
+<details bind:this={depEl}></details>
+<details bind:this={devDepEl}></details>
+<details bind:this={checkThisEl}></details>
 
 <style lang="scss">
 	.main {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { capitalizeText } from '#lib/utils';
+	import { capitalizeText } from '#lib/utils/client-helpers.js';
 	let images = ['bird.webp', 'cat.webp', 'lake.jpg', 'bridge.jpg', 'eiffel-tower.jpg'];
 	console.log('something');
 	// let boxSize = $state(25);

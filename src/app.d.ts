@@ -14,6 +14,19 @@ declare global {
 	}
 	var log: typeof console.log;
 
+	// output messages from insalling pnpm packages
+	export type OutputMessages = {
+		node_modules: LogLine[];
+		devDependencies: LogLine[];
+		dependencies: LogLine[];
+		prisma: LogLine[];
+	};
+
+	// for radio and checkbox items in RadioList.svelte and CheckboxList.svelte
+
+	export type TLabelValue = { label: string; value: string };
+	export type TCROptionItem = string | TLabelValue;
+
 	export const DB_KEYS = ['provider', 'user', 'password', 'host', 'port', 'database'] as const;
 	export type TDB_KEYS = typeof DB_KEYS;
 	export type RecordFromKeys<T extends readonly PropertyKey[], V> = Record<T[number], V>;

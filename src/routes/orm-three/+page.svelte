@@ -2,26 +2,18 @@
 	import { vscode } from '../../lib/utils/event-handler.browser';
 	import { onMount, tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
+	import RadioList, { RadioGroup, normalizeOption } from '#lib/components/RadioList.svelte';
+	import CheckboxList, { CheckboxGroup } from '#lib/components/CheckboxListFull.svelte';
 	import type { PageProps, PageData } from '../$types';
 	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
 	// import Confirmation from '#lib/components/Confirmation.svelte';
 	import Modal from '#lib/components/ModalDlg.svelte';
 	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
-
 	let hoveredComponent = $state<string | null>(null);
 	// let tooltip: Tooltip;
 	// Payload could include Model as item as ExtraModels are not known at server-side
 	type Payload = Record<string, SelectedModels | Model | string[] | string>; // { route: string | null } = { route: null };
 
-	const COMPONENTS = [
-		'CheckboxGroup.mp4',
-		'InputText.mp4',
-		'ModelsHandler.mp4',
-		'OrmOne.mp4',
-		'OrmThree.mp4',
-		'PhoneNumber.mp4',
-		'RadioGroup.mp4'
-	];
 	let modalEl: HTMLDialogElement;
 	let answer = $state('');
 	let showModal = $state(false);
@@ -47,19 +39,79 @@
 	setTimeout(() => {
 		isLoading = false; // simulation of getting data from server
 	}, 1000);
+	// the first checkbox group rendered w/o CheckboxList component
+	// using bind:group={cbGroup} while CheckboxList does not use it
+	let crComponents: string[] = $state([]);
+	const COMPONENTS = [
+		'CheckboxGroup',
+		'InputText',
+		'ModelsHandler',
+		'OrmOne',
+		'OrmThree',
+		'PhoneNumber',
+		'RadioGroup'
+	];
 
-	console.log('[OrmThree] entry point');
-
+	// the second checkbox group rendered with CheckboxList component
+	const componentsOptions = [
+		{ label: 'CheckboxGroup', value: 'CheckboxGroup.mp4' },
+		{ label: 'InputText', value: 'InputText.mp4' },
+		{ label: 'ModelsHandler', value: 'ModelsHandler.mp4' },
+		{ label: 'OrmOne', value: 'OrmOne.mp4' },
+		{ label: 'OrmThree', value: 'OrmThree.mp4' },
+		{ label: 'PhoneNumber', value: 'PhoneNumber.mp4' },
+		{ label: 'RadioGroup', value: 'RadioGroup.mp4' }
+	];
+	// Single source of truth: parent owns both options' values and initial selection
+	let componentsGroup = $state(
+		new CheckboxGroup(
+			componentsOptions.map((item) => normalizeOption(item).value),
+			['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4']
+		)
+	);
+	// console.log(`parent page options`, JSON.stringify([...componentsGroup.options], null, 2));
+	// console.log(`parent page selected`, JSON.stringify([...componentsGroup.selected], null, 2));
+	// let componentsGroup = $state(
+	// 	new CheckboxGroup(componentsOptions.map((item) => normalizeOption(item).value))
+	// );
 	let cbGroup = $state<string[]>([]);
-	let rbAuthentication = $state('token-based JWT');
-	let rbAuthorization = $state('Bearer Tokens');
+	const exclude = 'Exclude';
+	const authenticationOptions = [
+		'password-based',
+		'multi-factor MFA',
+		'certificate-based',
+		'token-based JWT',
+		exclude
+	];
+	let rbAuthentication = $state(
+		new RadioGroup(
+			authenticationOptions.map((item) => normalizeOption(item).value),
+			'token-based JWT'
+		)
+	);
+
+	let authorizationOptions = [
+		'JSON Web Tokens JWT',
+		'API Keys',
+		'Bearer Tokens',
+		'Digest Authentication',
+		'Mutual TLS',
+		exclude
+	];
+	let rbAuthorization = $state(
+		new RadioGroup(
+			authorizationOptions.map((item) => normalizeOption(item).value),
+			'Bearer Tokens'
+		)
+	);
+
 	let videoUris = $state<Record<string, string>>({});
 	let videoName = $state('');
 	let videoDialogEl = $state<HTMLDialogElement | null>(null);
 
 	async function setVideo(name: string) {
 		videoName = `/videos/${name}`;
-		console.log('OrmThree', videoName);
+		// console.log('OrmThree', videoName);
 		// Wait for Svelte 5 to update the DOM reactive markup based on the new videoName
 		await tick();
 		// Open modal once video name is set
@@ -71,7 +123,7 @@
 	}
 	function handleDialogClick(e: MouseEvent) {
 		if (!videoDialogEl) {
-			console.log('[OrmThree] handleDialogClick no dialogEL');
+			// console.log('[OrmThree] handleDialogClick no dialogEL');
 			return;
 		}
 
@@ -99,7 +151,6 @@
 	let selectedModels = $state<SvelteMap<string, Model>>(new SvelteMap<string, SelectedModel>());
 	let extraModels = $state(new SvelteMap<string, Model>());
 	// // what components users want to include in newnly generated pages
-	let crComponents: string[] = $state([]);
 
 	// what authentication/authorization to implement should be optional?
 	let appFeatures: string[] = $state([]);
@@ -109,23 +160,23 @@
 			// without selected models CRComponents can be copied into /lib/components,
 			// navbas, theme toggler, authentication and authorization be installed
 			// so we should ask user if it is the intention
-			console.log(`to showConfirmation`);
+			// console.log(`to showConfirmation`);
 			showModal = true;
 			if (answer === 'Cancel') {
-				console.log(`showModal Cancel`);
+				// console.log(`showModal Cancel`);
 				return;
 			}
-			console.log(`showModal not Cancel`);
+			// console.log(`showModal not Cancel`);
 			// return selectedModels;
 		}
 
-		console.log(`to showModal`);
+		// console.log(`to showModal`);
 		modalEl.showModal();
 		if (answer === 'Cancel') {
-			console.log(`showConfirmation Cancel`);
+			// console.log(`showConfirmation Cancel`);
 			return;
 		}
-		console.log(`showConfirmation answer`, answer);
+		// console.log(`showConfirmation answer`, answer);
 		let payload: Payload = {};
 		if (crComponents.length) {
 			payload['crComponents'] = $state.snapshot(crComponents);
@@ -167,18 +218,18 @@
 			command: 'close'
 		});
 	}
-	const exclude = 'Exclude';
+
 	let buttonNotAllowed = $derived(
 		selectedModels.size === 0 &&
 			appFeatures.length === 0 &&
 			crComponents.length === 0 &&
-			rbAuthentication === exclude &&
-			rbAuthorization === exclude
+			rbAuthentication.is(exclude) &&
+			rbAuthorization.is(exclude)
 	);
 
 	onMount(() => {
 		try {
-			console.log('[OrmThree] postMessage "ready" to extension');
+			// console.log('[OrmThree] postMessage "ready" to extension');
 			vscode.postMessage({
 				command: 'ready',
 				payload: 'wait for sendingModels from extension'
@@ -190,12 +241,12 @@
 				switch (msg.command) {
 					case 'sendingModels':
 						const pload = $state.snapshot(JSON.parse(msg.payload));
-						console.log('[OrmThree] getting models', pload.models);
+						// console.log('[OrmThree] getting models', pload.models);
 						models = pload.models;
 						userRoles = Object.keys(Object.values(pload.enums)[0] as TEnum).filter(Boolean);
 						appName = pload.appName;
 						videoUris = pload.videoUris;
-						console.log('[OrmThree] videoUris', pload.videoUris);
+						// console.log('[OrmThree] videoUris', pload.videoUris);
 						break;
 
 					case 'crudSuportDone':
@@ -205,7 +256,7 @@
 						crudButton.style.cursor = 'pointer';
 						break;
 					default:
-						console.log('[App] not handled', msg.command, msg);
+					// console.log('[App] not handled', msg.command, msg);
 				}
 				isLoading = false;
 			};
@@ -240,8 +291,24 @@
 	function renderPermissions() {
 		console.log('renderPermissions', JSON.stringify(getSelectedModels(), null, 2));
 	}
+
+	// for for components checkbox list
+	// const markupRow = `<div class="component-row" class:is-highlighted={hoveredComponent === %V%}>
+	// 			<p
+	// 					class="camera-icon"
+	// 					onclick={() => setVideo(%V%)}
+	// 					onmouseenter={() => (hoveredComponent = %V%)}
+	// 					onmouseleave={() => (hoveredComponent = null)}
+	// 				>
+	// 					📽
+	// 				</p>`;
 </script>
 
+<p>
+	authentication {rbAuthentication.selected} authorizarion {rbAuthorization.selected} componentsGroup
+	{JSON.stringify(componentsGroup.count)}
+	{JSON.stringify([...componentsGroup.selected])}
+</p>
 <!-- <svelte:head>
 	<title>CRUD Support</title>
 </svelte:head> -->
@@ -259,55 +326,106 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 		<input type="checkbox" id="ThemeIcon" value="ThemeIcon" bind:group={appFeatures} />
 		Include dark/light/system theme icon
 	</label>
-
-	<div class="authentication-authorization">
+	<div class="two-columns">
 		<div class="authentication">
-			{#each ['pasword-based', 'multi-factor MFA', 'certificate-based', 'token-based JWT', exclude] as auth (auth.slice(0, 4))}
-				<label>
-					<input type="radio" name="authentication" value={auth} bind:group={rbAuthentication} />
-					{auth}
-				</label>
-			{/each}
+			<RadioList
+				options={authenticationOptions}
+				bind:rbGroup={rbAuthentication}
+				class="styled-list"
+				style="margin:0;"
+			/>
 		</div>
 		<div class="authorization">
-			{#each ['JSON Web Tokens JWT', 'API Keys', 'Bearer Tokens', 'Digest Authentication', 'Mutual TLS', exclude] as auth (auth.slice(0, 4))}
-				<label>
-					<input type="radio" name="authorization" value={auth} bind:group={rbAuthorization} />
-					{auth}
-				</label>
-			{/each}
+			<RadioList
+				options={authorizationOptions}
+				bind:rbGroup={rbAuthorization}
+				class="styled-list"
+				style="width:12rem !important;padding:0;margin:0;"
+			/>
 		</div>
 	</div>
 {/snippet}
 
+<!-- {#snippet row(item: TLabelValue, i: number)}
+	<div
+		class="component-row"
+		class:is-highlighted={hoveredComponent === item.value}
+	>
+		<div class="checkbox-item">
+		<label>
+			<input type="checkbox" value={item.value} />
+			{item.label}
+		</label>
+		<div>
+		<p
+		class="camera-icon"
+			aria-label={`Watch ${item.label} component video`}
+			title={`Watch ${item.label} video`}
+			onclick={() => setVideo(item.value)}
+			onmouseenter={() => (hoveredComponent = item.value)}
+			onmouseleave={() => (hoveredComponent = null)}
+		>
+			📽
+		</p>
+	</div>
+{/snippet} -->
+{#snippet row(cbGroup: CheckboxGroup, item: TLabelValue)}
+	<!-- {console.log('raw called item item', item)} -->
+	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
+		<div class="checkbox-item">
+			<label for={item.label}>
+				<input
+					id={item.label}
+					type="checkbox"
+					value={item.value}
+					checked={cbGroup.has(item.value)}
+					onchange={(e) => cbGroup.setChecked(item.value, e.currentTarget.checked)}
+				/>
+				{item.label}
+			</label>
+		</div>
+
+		<button
+			type="button"
+			class="camera-icon"
+			onclick={() => setVideo(item.value)}
+			onmouseenter={() => (hoveredComponent = item.value)}
+			onmouseleave={() => (hoveredComponent = null)}
+			aria-label={`Watch ${item.label} component video`}
+			title={`Watch ${item.label} video`}
+		>
+			📽
+		</button>
+	</div>
+{/snippet}
 {#snippet leftColumn()}
 	<div class="cr-left-column">
 		{@render appIncludes()}
 
 		<div class="embellishments">
-			{#each COMPONENTS as comp (comp)}
-				<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
-					<div class="checkbox-item">
-						<label for={comp}>
-							<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
-							{comp} component
-						</label>
-					</div>
-
-					<p
-						class="camera-icon"
-						aria-label={`Watch ${comp} component video`}
-						title={`Watch ${comp} video`}
-						onclick={() => setVideo(comp)}
-						onmouseenter={() => (hoveredComponent = comp)}
-						onmouseleave={() => (hoveredComponent = null)}
-					>
-						📽
-					</p>
+			<!-- {#each COMPONENTS as comp (comp)}
+			<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
+				<div class="checkbox-item">
+					<label for={comp}>
+						<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
+						{comp}
+					</label>
 				</div>
-			{/each}
-		</div>
 
+				<p
+					class="camera-icon"
+					aria-label={`Watch ${comp} component video`}
+					title={`Watch ${comp} video`}
+					onclick={() => setVideo(comp)}
+					onmouseenter={() => (hoveredComponent = comp)}
+					onmouseleave={() => (hoveredComponent = null)}
+				>
+					📽
+				</p>
+			</div>
+		{/each} -->
+			<CheckboxList options={componentsOptions} bind:cbGroup={componentsGroup} {row}></CheckboxList>
+		</div>
 		<div class="buttons-row">
 			<button
 				id="createBtnId"
@@ -373,7 +491,7 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 </dialog>
 
 <style lang="scss">
-	.modal {
+	modal {
 		color: navy;
 		background-color: aliceblue;
 		padding: 0.5rem 1rem;
@@ -483,7 +601,6 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 	.notallowed {
 		opacity: 0.3;
 		cursor: not-allowed !important;
-		color: red;
 	}
 	.app-labels {
 		color: var(--checkbox-label-color);
@@ -511,7 +628,7 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 		@include container($caption: 'Authorization', $left: 0.5rem);
 		width: 16rem;
 	}
-	.authentication-authorization {
+	.two-columns {
 		/*  !important is necessary */
 		display: grid !important;
 		grid-template-columns: 11rem 14rem;
@@ -597,14 +714,14 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 
 		.component-row {
 			display: flex;
-			align-items: center;
+			// align-items: center;
 			width: 100%;
 			height: 22px;
 			padding: 1px 5px;
 			border-radius: 4px;
 			transition: background-color 120ms ease;
-			background-color: transparent;
-			color: var(--camera-color);
+			// background-color: transparent;
+			// color: var(--camera-color);
 			&.is-highlighted {
 				background-color: var(--camera-bg-color-focus);
 			}
@@ -631,8 +748,10 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 			flex: 0 0 28px;
 			margin: 0;
 			padding: 0;
+			color: inherit;
+			background: transparent;
 			border: none;
-			font-size: 26px;
+			font-size: 23px;
 			cursor: pointer;
 
 			&:hover,

@@ -1,11 +1,6 @@
 <script lang="ts">
 	type LogLine = { text: string; id: string };
-	type OutputMessages = {
-		node_modules: LogLine[];
-		devDependencies: LogLine[];
-		dependencies: LogLine[];
-		prisma: LogLine[];
-	};
+
 	let out = $state<OutputMessages>({
 		node_modules: [],
 		devDependencies: [],

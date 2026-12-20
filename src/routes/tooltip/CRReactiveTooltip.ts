@@ -11,7 +11,7 @@ import type {
 	TOnClose,
 	THovered,
 	TTooltipOptions
-} from '#lib/types/tooltip-args';
+} from '#lib/types/tooltip-args.js';
 
 export class ReactiveTooltip {
 	private _anchor: HTMLElement | undefined;

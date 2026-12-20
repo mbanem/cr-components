@@ -64,7 +64,7 @@
 		Include dark/light/system theme icon
 	</label>
 
-	<div class="authentication-authorization">
+	<div class="two-columns">
 		<div class="authentication">
 			{#each ['pasword-based', 'multi-factor MFA', 'certificate-based', 'token-based JWT', 'Exlude'] as auth (auth.slice(0, 4))}
 				<label>
@@ -276,7 +276,7 @@
 		@include container($caption: 'Authorization', $left: 0.5rem);
 		width: 16rem;
 	}
-	.authentication-authorization {
+	.two-columns {
 		/*  !important is necessary */
 		display: grid !important;
 		grid-template-columns: 11rem 14rem;

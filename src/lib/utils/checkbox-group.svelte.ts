@@ -6,9 +6,16 @@ export class CheckboxGroup<T extends string = string> {
 	private readonly initial: readonly T[];
 
 	constructor(options: readonly T[], initialSelected: readonly T[] = []) {
+		this.clear();
+		this.add('CheckboxGroup.mp4' as T);
+		console.log(`CheckboxGroup selected`, [...this.selected]);
 		this.options = options;
 		this.initial = [...initialSelected];
-		this.reset();
+		// this.reset();
+		for (const item of [...initialSelected]) {
+			// console.log(`add to selected ${item}`);
+			this.selected.add(item);
+		}
 	}
 
 	get count(): number {

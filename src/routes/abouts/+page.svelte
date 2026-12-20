@@ -5,6 +5,7 @@
 		| 'ConfigRequired'
 		| 'ComponentVideos'
 		| 'ShowModal'
+		| 'MakeHTML'
 		| 'CheckboxRadio';
 	type AboutImports =
 		| typeof import('./ComponentVideos.svelte')
@@ -12,6 +13,7 @@
 		| typeof import('./OrmThreeAbout.svelte')
 		| typeof import('./ConfigRequired.svelte')
 		| typeof import('./CheckboxRadioGroups.svelte')
+		| typeof import('./MakeHTML.svelte')
 		| typeof import('./ShowModal.svelte');
 	// Matches your PascalCase filenames: OrmOneAbout.svelte & OrmThreeAbout.svelte
 	const aboutPages = {
@@ -20,14 +22,15 @@
 		AboutThree: () => import('./OrmThreeAbout.svelte'),
 		ShowModal: () => import('./ShowModal.svelte'),
 		CheckboxRadio: () => import('./CheckboxRadioGroups.svelte'),
-		ConfigRequired: () => import('./ConfigRequired.svelte')
+		ConfigRequired: () => import('./ConfigRequired.svelte'),
+		MakeHTML: () => import('./MakeHTML.svelte')
 	} as const satisfies Record<AboutKey, () => Promise<AboutImports>>;
 	let akey = $state<AboutKey>('ComponentVideos');
 	let currentAboutPromise = $derived(aboutPages[akey]());
 </script>
 
-<select bind:value={akey}>
-	{#each ['ComponentVideos', 'AboutOne', 'AboutThree', 'ConfigRequired', 'ShowModal', 'CheckboxRadio'] as page (page)}
+<select bind:value={akey} style="margin-top:-3rem;">
+	{#each ['ComponentVideos', 'AboutOne', 'AboutThree', 'ConfigRequired', 'ShowModal', 'CheckboxRadio', 'MakeHTML'] as page (page)}
 		<option value={page}>
 			{`${page} page`}
 		</option>

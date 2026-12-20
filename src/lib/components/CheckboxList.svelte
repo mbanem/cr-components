@@ -1,3 +1,4 @@
+<!-- CheckboxList.svelte -->
 <script module lang="ts">
 	import { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
 	export { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
@@ -9,60 +10,35 @@
 </script>
 
 <script lang="ts">
-	type TCROptionItem = string | { label: string; value: string };
-
-	type Props = {
-		options: readonly TCROptionItem[];
-		initial?: readonly string[];
-		cbGroup?: CheckboxGroup<string>;
-		class?: string;
-		style?: string;
-	};
+	import type { Snippet } from 'svelte';
 
 	let {
 		options,
-		initial = [],
-		cbGroup = $bindable(
-			new CheckboxGroup(
-				options.map((item) => normalizeOption(item).value),
-				initial
-			)
-		),
-		class: className = '',
-		style = ''
-	}: Props = $props();
+		row
+	}: {
+		options: TCROptionItem[];
+		row?: Snippet<[item: TLabelValue, index: number]>;
+	} = $props();
 
-	const normalized = $derived(options.map(normalizeOption));
+	const normalize = (opt: TCROptionItem): TLabelValue =>
+		typeof opt === 'string' ? { label: opt, value: opt } : opt;
 </script>
 
-<div class="checkbox-list {className}" {style}>
-	{#each normalized as item (item.value)}
-		<label>
-			<input
-				type="checkbox"
-				value={item.value}
-				checked={cbGroup.has(item.value)}
-				onchange={(e) => cbGroup.setChecked(item.value, e.currentTarget.checked)}
-			/>
-			<span>{item.label}</span>
-		</label>
-	{/each}
-</div>
-
-<style lang="scss">
-	.checkbox-list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		input {
-			cursor: pointer;
-		}
-	}
-
-	label {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		cursor: pointer;
-	}
-</style>
+<!-- if itrm is a single string it is a value
+	while TLabelValue holed labe and value so
+	value always exist before normalization
+-->
+{#each options as raw (normalize(raw).value)}
+	<!--make {label:string, value:string}-->
+	{@const item = normalize(raw)}
+	{#if row}
+		{@render row(item, i)}
+	{:else}
+		<div class="component-row">
+			<label>
+				<input type="checkbox" value={item.value} />
+				{item.label}
+			</label>
+		</div>
+	{/if}
+{/each}
