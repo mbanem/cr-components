@@ -9,6 +9,11 @@
 	// import Confirmation from '#lib/components/Confirmation.svelte';
 	import Modal from '#lib/components/ModalDlg.svelte';
 	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
+
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
+
+	let noModelsDialog: ConfirmModal;
+
 	let hoveredComponent = $state<string | null>(null);
 	// let tooltip: Tooltip;
 	// Payload could include Model as item as ExtraModels are not known at server-side
@@ -39,11 +44,6 @@
 	setTimeout(() => {
 		isLoading = false; // simulation of getting data from server
 	}, 1000);
-	// the first checkbox group rendered w/o CheckboxList component
-	// using bind:group={cbGroup} while CheckboxList does not use it
-	// let crComponents: string[] = $state([]);
-
-	// the second checkbox group rendered with CheckboxList component
 	const componentsOptions = [
 		{ label: 'CheckboxGroup', value: 'CheckboxGroup.mp4' },
 		{ label: 'InputText', value: 'InputText.mp4' },
@@ -60,11 +60,6 @@
 			['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4']
 		)
 	);
-	// console.log(`parent page options`, JSON.stringify([...componentsGroup.options], null, 2));
-	// console.log(`parent page selected`, JSON.stringify([...componentsGroup.selected], null, 2));
-	// let componentsGroup = $state(
-	// 	new CheckboxGroup(componentsOptions.map((item) => normalizeOption(item).value))
-	// );
 	let cbGroup = $state<string[]>([]);
 	const exclude = 'Exclude';
 	const authenticationOptions = [
@@ -102,7 +97,6 @@
 
 	async function setVideo(name: string) {
 		videoName = `/videos/${name}`;
-		// console.log('OrmThree', videoName);
 		// Wait for Svelte 5 to update the DOM reactive markup based on the new videoName
 		await tick();
 		// Open modal once video name is set
@@ -114,7 +108,6 @@
 	}
 	function handleDialogClick(e: MouseEvent) {
 		if (!videoDialogEl) {
-			// console.log('[OrmThree] handleDialogClick no dialogEL');
 			return;
 		}
 
@@ -146,32 +139,28 @@
 	// what authentication/authorization to implement should be optional?
 	let appFeatures: string[] = $state([]);
 
-	function getPayload() {
+	async function getPayload() {
 		if (selectedModels.size === 0) {
 			// without selected models CRComponents can be copied into /lib/components,
 			// navbas, theme toggler, authentication and authorization be installed
 			// so we should ask user if it is the intention
-			// console.log(`to showConfirmation`);
+			const confirmed = await noModelsDialog.confirm(noModelsPrompt);
+			console.log('noModelsDialog answered', confirmed);
+			if (!confirmed) {
+				console.log(`cancelling`);
+			}
+			console.log(`returning payload`);
 			showModal = true;
 			if (answer === 'Cancel') {
-				// console.log(`showModal Cancel`);
 				return;
 			}
-			// console.log(`showModal not Cancel`);
-			// return selectedModels;
 		}
 
-		// console.log(`to showModal`);
-		modalEl.showModal();
+		// modalEl.showModal();
 		if (answer === 'Cancel') {
-			// console.log(`showConfirmation Cancel`);
 			return;
 		}
-		// console.log(`showConfirmation answer`, answer);
 		let payload: Payload = {};
-		// if (crComponents.length) {
-		// 	payload['crComponents'] = $state.snapshot(crComponents);
-		// }
 		for (const key of ['authorization', 'authentication']) {
 			const el = document.querySelector(`input[name=${key}]:checked`) as HTMLInputElement;
 			if (el) {
@@ -220,7 +209,6 @@
 
 	onMount(() => {
 		try {
-			// console.log('[OrmThree] postMessage "ready" to extension');
 			vscode.postMessage({
 				command: 'ready',
 				payload: 'wait for sendingModels from extension'
@@ -228,26 +216,21 @@
 
 			const handler = (event: MessageEvent) => {
 				const msg = event.data;
-				//        console.log('[OrmThree] got message', msg.command)
 				switch (msg.command) {
 					case 'sendingModels':
 						const pload = $state.snapshot(JSON.parse(msg.payload));
-						// console.log('[OrmThree] getting models', pload.models);
 						models = pload.models;
 						userRoles = Object.keys(Object.values(pload.enums)[0] as TEnum).filter(Boolean);
 						appName = pload.appName;
 						videoUris = pload.videoUris;
-						// console.log('[OrmThree] videoUris', pload.videoUris);
 						break;
 
 					case 'crudSuportDone':
-						//            console.log('[OrmThree] crudSuportDone')
 						const crudButton = document.getElementById('createBtnId') as HTMLDivElement;
 						inAction = false;
 						crudButton.style.cursor = 'pointer';
 						break;
 					default:
-					// console.log('[App] not handled', msg.command, msg);
 				}
 				isLoading = false;
 			};
@@ -261,38 +244,23 @@
 			console.log('[OrmThree] onMount try/catch', err);
 		}
 	});
-	// let perm: SvelteMap<string, string> = $derived.by(() => {
-	// 	const perm = new SvelteMap<string, string>();
-	// 	for (const [k, v] of Object.entries(models)) {
-	// 		perm.set(k, v.permissions);
-	// 	}
-	// 	return perm;
-	// });
+
 	function getSelectedModels() {
 		const selected: Record<string, { routeName: string; permissions: string }> = {};
 		for (const [key, value] of Object.entries(models)) {
 			if (value.permissions) {
-				// console.log(`getSelected`, value.routeName);
 				selected[key] = { routeName: value.routeName, permissions: value.permissions.trim() };
 			}
 		}
 		return selected;
 	}
 
-	function renderPermissions() {
+	async function renderPermissions() {
 		console.log('renderPermissions', JSON.stringify(getSelectedModels(), null, 2));
+		const confirmed = await noModelsDialog.confirm(noModelsPrompt);
+		console.log('noModelsDialog answered', confirmed);
+		return confirmed;
 	}
-
-	// for for components checkbox list
-	// const markupRow = `<div class="component-row" class:is-highlighted={hoveredComponent === %V%}>
-	// 			<p
-	// 					class="camera-icon"
-	// 					onclick={() => setVideo(%V%)}
-	// 					onmouseenter={() => (hoveredComponent = %V%)}
-	// 					onmouseleave={() => (hoveredComponent = null)}
-	// 				>
-	// 					📽
-	// 				</p>`;
 </script>
 
 <p>
@@ -300,14 +268,11 @@
 	{JSON.stringify(componentsGroup.count)}
 	{JSON.stringify([...componentsGroup.selected])}
 </p>
-<!-- <svelte:head>
+<svelte:head>
 	<title>CRUD Support</title>
-</svelte:head> -->
+</svelte:head>
 
 <button onclick={renderPermissions}>permissions</button>
-<!--sm {JSON.stringify(selectedModels,null,2)} 
- aut {rbAuthentication}
-rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == allow {buttonNotAllowed} -->
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -337,29 +302,6 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 	</div>
 {/snippet}
 
-<!-- {#snippet row(item: TLabelValue, i: number)}
-	<div
-		class="component-row"
-		class:is-highlighted={hoveredComponent === item.value}
-	>
-		<div class="checkbox-item">
-		<label>
-			<input type="checkbox" value={item.value} />
-			{item.label}
-		</label>
-		<div>
-		<p
-		class="camera-icon"
-			aria-label={`Watch ${item.label} component video`}
-			title={`Watch ${item.label} video`}
-			onclick={() => setVideo(item.value)}
-			onmouseenter={() => (hoveredComponent = item.value)}
-			onmouseleave={() => (hoveredComponent = null)}
-		>
-			📽
-		</p>
-	</div>
-{/snippet} -->
 {#snippet row(cbGroup: CheckboxGroup, item: TLabelValue)}
 	<!-- {console.log('raw called item item', item)} -->
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
@@ -440,7 +382,29 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 		<p>No video found for "{videoName}".</p>
 	{/if}
 </dialog>
+{#snippet noModelsPrompt()}
+	<div class="modal-dialog">
+		<p style="color:brown;padding:0;margin:0 0 6px 0;">
+			Without selected models the extension could
+		</p>
+		<pre>
+1) install selected components into /lib/components/
+2) if theme icon is selected navbar will be created
+3) if navbar is selected log-in/out buttons are included
+4) install selected type authentication
+5) install selected type authorization
+6) if 4/5 is selected a fake-user with email/password 
+    as a VISITOR will be established if missing</pre>
+		<div>
+			<button onclick={() => noModelsDialog.settle(true)}>OK</button>
+			<button onclick={() => noModelsDialog.settle(false)} style="text-align:center;">
+				Cancel
+			</button>
+		</div>
+	</div>
+{/snippet}
 
+<!-- 
 <dialog bind:this={modalEl}>
 	{#snippet header()}
 		{videoName}
@@ -458,16 +422,18 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 6) if 4/5 is selected a fake-user with email/password 
     as a VISITOR will be established</pre>
 	</div>
-</dialog>
+</dialog> -->
+<ConfirmModal bind:this={noModelsDialog} />
 
 <style lang="scss">
-	modal {
+	.modal-dialog {
 		color: navy;
 		background-color: aliceblue;
 		padding: 0.5rem 1rem;
 		border: 1px solid gray;
 		border-radius: 8px;
 		width: max-content;
+		height: auto;
 		font-weight: 400;
 		margin: 3rem auto;
 		pre {
@@ -486,7 +452,7 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 			font-size: 14px !important;
 			opacity: 0.6;
 			&:first-child {
-				margin-left: 12rem;
+				margin: 0.5rem 0 0 11.5rem;
 			}
 		}
 	}

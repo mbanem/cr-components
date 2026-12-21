@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 	import { SvelteMap } from 'svelte/reactivity';
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 
 	let noModelsDialog: ConfirmModal;
 	let selectedModels = new SvelteMap();
@@ -10,13 +10,17 @@
 		if (!hasSelectedModels) {
 			const confirmed = await noModelsDialog.confirm(noModelsPrompt);
 			console.log('noModelsDialog answered', confirmed);
+			if (msgEl) {
+				msgEl.innerText = confirmed ? 'confirmed' : 'cancelled';
+			}
 			return confirmed;
 		}
 	}
+	let msgEl = $state<HTMLParagraphElement | null>(null);
 </script>
 
 {#snippet noModelsPrompt()}
-	<div class="modal-dislog">
+	<div class="modal-dialog">
 		<p style="color:brown;padding:0;margin:0 0 6px 0;">
 			Without selected models the extension could
 		</p>
@@ -38,12 +42,14 @@
 {/snippet}
 
 <!-- Make sure Continue is not disabled when no models are selected -->
-<button type="button" onclick={handleContinue}>Continue</button>
-
+<div class="main-button" style="display:flex;justify-content:flex-start;align-items:center;">
+	<button type="button" onclick={handleContinue} style="margin-right:2rem;">Continue</button>
+	<p bind:this={msgEl}>the result</p>
+</div>
 <ConfirmModal bind:this={noModelsDialog} />
 
 <style>
-	.modal-dislog {
+	.modal-dialog {
 		color: navy;
 		background-color: aliceblue;
 		padding: 0.5rem 1rem;
@@ -60,17 +66,20 @@
 			padding: 0;
 			margin: 0;
 		}
-	}
-	button {
-		padding: 0;
-		width: 4rem;
-		margin-left: 6px;
-		height: 1.2rem;
-		line-height: 0.8rem;
-		font-size: 14px !important;
-		opacity: 0.6;
-		&:first-child {
-			margin: 0.5rem 0 0 11.5rem;
+		button {
+			padding: 0;
+			width: 4rem;
+			margin-left: 6px;
+			height: 1.2rem;
+			line-height: 0.8rem;
+			font-size: 14px !important;
+			opacity: 0.6;
+			&:first-child {
+				margin: 0.5rem 0 0 11.5rem;
+			}
 		}
+	}
+	.main-button {
+		margin: 20rem calc(50vw - 10rem);
 	}
 </style>

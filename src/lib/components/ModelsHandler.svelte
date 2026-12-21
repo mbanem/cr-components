@@ -361,7 +361,7 @@
 	/>
 {/snippet}
 
-{#snippet summaryDetailsModel(modelName: string, ix: number)}
+{#snippet summaryDetailsModel(modelName: string)}
 	{@const modely = models[modelName] as Model}
 	<!-- onchange={exportModels} -->
 	<div style="position:relative;">
@@ -441,8 +441,8 @@
 {#snippet summaryDetailsModels()}
 	{#if !isLoading}
 		<div bind:this={modelWrapperEl} class="model-wrapper">
-			{#each Object.entries(models) as [modelName], ix (modelName)}
-				{@render summaryDetailsModel(modelName, ix)}
+			{#each Object.entries(models) as [modelName] (modelName)}
+				{@render summaryDetailsModel(modelName)}
 			{/each}
 		</div>
 	{/if}
