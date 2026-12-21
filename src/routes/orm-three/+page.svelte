@@ -41,16 +41,7 @@
 	}, 1000);
 	// the first checkbox group rendered w/o CheckboxList component
 	// using bind:group={cbGroup} while CheckboxList does not use it
-	let crComponents: string[] = $state([]);
-	const COMPONENTS = [
-		'CheckboxGroup',
-		'InputText',
-		'ModelsHandler',
-		'OrmOne',
-		'OrmThree',
-		'PhoneNumber',
-		'RadioGroup'
-	];
+	// let crComponents: string[] = $state([]);
 
 	// the second checkbox group rendered with CheckboxList component
 	const componentsOptions = [
@@ -178,9 +169,9 @@
 		}
 		// console.log(`showConfirmation answer`, answer);
 		let payload: Payload = {};
-		if (crComponents.length) {
-			payload['crComponents'] = $state.snapshot(crComponents);
-		}
+		// if (crComponents.length) {
+		// 	payload['crComponents'] = $state.snapshot(crComponents);
+		// }
 		for (const key of ['authorization', 'authentication']) {
 			const el = document.querySelector(`input[name=${key}]:checked`) as HTMLInputElement;
 			if (el) {
@@ -222,7 +213,7 @@
 	let buttonNotAllowed = $derived(
 		selectedModels.size === 0 &&
 			appFeatures.length === 0 &&
-			crComponents.length === 0 &&
+			componentsGroup.count === 0 &&
 			rbAuthentication.is(exclude) &&
 			rbAuthorization.is(exclude)
 	);
@@ -403,27 +394,6 @@ rizat {rbAuthorization} cbCo {crComponents.length} appF {appFeatures.length} == 
 		{@render appIncludes()}
 
 		<div class="embellishments">
-			<!-- {#each COMPONENTS as comp (comp)}
-			<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
-				<div class="checkbox-item">
-					<label for={comp}>
-						<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
-						{comp}
-					</label>
-				</div>
-
-				<p
-					class="camera-icon"
-					aria-label={`Watch ${comp} component video`}
-					title={`Watch ${comp} video`}
-					onclick={() => setVideo(comp)}
-					onmouseenter={() => (hoveredComponent = comp)}
-					onmouseleave={() => (hoveredComponent = null)}
-				>
-					📽
-				</p>
-			</div>
-		{/each} -->
 			<CheckboxList options={componentsOptions} bind:cbGroup={componentsGroup} {row}></CheckboxList>
 		</div>
 		<div class="buttons-row">
