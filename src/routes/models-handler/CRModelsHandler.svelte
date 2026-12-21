@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { capitalize } from '#lib/utils';
+	import { capitalize } from '#lib/utils/client-helpers.js';
 	import Tooltip from '#lib/components/CReactiveTooltip.svelte';
 	import CRUserRolesSelect from '#lib/components/ModelsPermissions.svelte';
 

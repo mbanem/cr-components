@@ -47,12 +47,13 @@
 	const componentsOptions = [
 		{ label: 'CheckboxGroup', value: 'CheckboxGroup.mp4' },
 		{ label: 'InputText', value: 'InputText.mp4' },
-		{ label: 'ModelsHandler', value: 'ModelsHandler.mp4' },
+		{ label: 'ModelsHandler', value: 'ModelsHandler.mp4', selected: true },
 		{ label: 'OrmOne', value: 'OrmOne.mp4' },
 		{ label: 'OrmThree', value: 'OrmThree.mp4' },
-		{ label: 'PhoneNumber', value: 'PhoneNumber.mp4' },
-		{ label: 'RadioGroup', value: 'RadioGroup.mp4' }
+		{ label: 'PhoneNumber', value: 'PhoneNumber.mp4', selected: true },
+		{ label: 'RadioGroup', value: 'RadioGroup.mp4', selected: true }
 	];
+	// let componentsGroup = $state<CheckboxGroup>();
 	// Single source of truth: parent owns both options' values and initial selection
 	let componentsGroup = $state(
 		new CheckboxGroup(
@@ -167,11 +168,11 @@
 				payload[key] = el.value;
 			}
 		}
-		if (appFeatures.length) {
-			payload['features'] = $state.snapshot(appFeatures);
-		}
+		// if (appFeatures.length) {
+		// 	payload['features'] = $state.snapshot(appFeatures);
+		// }
 
-		payload['selectedModels'] = $state.snapshot(selectedModels);
+		// payload['selectedModels'] = $state.snapshot(selectedModels);
 
 		return payload;
 	}
@@ -200,9 +201,9 @@
 	}
 
 	let buttonNotAllowed = $derived(
-		selectedModels.size === 0 &&
-			appFeatures.length === 0 &&
-			componentsGroup.count === 0 &&
+		// selectedModels.size === 0 &&
+		appFeatures.length === 0 &&
+			componentsGroup?.count === 0 &&
 			rbAuthentication.is(exclude) &&
 			rbAuthorization.is(exclude)
 	);
@@ -264,9 +265,10 @@
 </script>
 
 <p>
+	hovered {hoveredComponent}
 	authentication {rbAuthentication.selected} authorizarion {rbAuthorization.selected} componentsGroup
-	{JSON.stringify(componentsGroup.count)}
-	{JSON.stringify([...componentsGroup.selected])}
+	{JSON.stringify(componentsGroup?.count)}
+	{componentsGroup ? JSON.stringify([...componentsGroup.selected]) : ''}
 </p>
 <svelte:head>
 	<title>CRUD Support</title>
@@ -274,14 +276,14 @@
 
 <button onclick={renderPermissions}>permissions</button>
 {#snippet appIncludes()}
-	<label for="Navbar" class="app-labels">
+	<!-- <label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
 		Include navbar in app root +layout.svelte
 	</label>
 	<label for="ThemeIcon" class="app-labels">
 		<input type="checkbox" id="ThemeIcon" value="ThemeIcon" bind:group={appFeatures} />
 		Include dark/light/system theme icon
-	</label>
+	</label> -->
 	<div class="two-columns">
 		<div class="authentication">
 			<RadioList
@@ -311,7 +313,7 @@
 					id={item.label}
 					type="checkbox"
 					value={item.value}
-					checked={cbGroup.has(item.value)}
+					checked={cbGroup.has(item.value) || item.selected}
 					onchange={(e) => cbGroup.setChecked(item.value, e.currentTarget.checked)}
 				/>
 				{item.label}

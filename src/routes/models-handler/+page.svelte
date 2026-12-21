@@ -2,7 +2,7 @@
 	import Tooltip from '#lib/components/CReactiveTooltip.svelte';
 	import type { PageProps, PageData } from '../$types';
 	// import ModelsHandler from './ModelsHandler.svelte';
-	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
+	import ModelsHandler from './ModelsHandler.svelte';
 	type Field = {
 		name: string;
 		type: string;

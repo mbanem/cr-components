@@ -24,7 +24,7 @@ declare global {
 
 	// for radio and checkbox items in RadioList.svelte and CheckboxList.svelte
 
-	export type TLabelValue = { label: string; value: string };
+	export type TLabelValue = { label: string; value: string; selected?: boolean };
 	export type TCROptionItem = string | TLabelValue;
 
 	export const DB_KEYS = ['provider', 'user', 'password', 'host', 'port', 'database'] as const;

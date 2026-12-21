@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { tick, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { capitalize, stringToFieldObject } from '../../lib/utils';
-	import Tooltip from '../../lib/utils/reactive-tooltip';
+	import { capitalize, stringToFieldObject } from '../../lib/utils/client-helpers.js';
+	import Tooltip from '../../lib/utils/reactive-tooltip.js';
 	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
 
 	let tooltip: Tooltip = new Tooltip();

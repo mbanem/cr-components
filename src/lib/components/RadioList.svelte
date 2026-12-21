@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	type TCROptionItem = string | { label: string; value: string };
+	// type TCROptionItem = string | { label: string; value: string };
 
 	type Props = {
 		options: readonly TCROptionItem[];

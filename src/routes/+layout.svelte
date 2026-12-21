@@ -28,6 +28,7 @@
 	<a href={resolve('/test-orm-one')}>Test OrmOne</a>
 	<a href={resolve('/orm-one')}>Orm One</a>
 	<a href={resolve('/orm-three')}>Orm Three</a>
+	<a href={resolve('/components-cb')}>Components CB</a>
 	<a href={resolve('/config-required')}>Config</a>
 	<a href={resolve('/abouts')}>Abouts</a>
 	<!-- <a href={resolve('/tooltip')}>Reactive Tooltip</a> -->
