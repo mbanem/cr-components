@@ -32,7 +32,9 @@
 		cbGroup?: CheckboxGroup<string>;
 		class?: string;
 		style?: string;
-		row?: Snippet<[cbGroup: CheckboxGroup<string>, item: TLabelValue, index?: number] | string[]>;
+		row?: Snippet<
+			[cbGroup: CheckboxGroup<string>, item: TLabelValueSelected, index?: number] | string[]
+		>;
 	};
 
 	let {

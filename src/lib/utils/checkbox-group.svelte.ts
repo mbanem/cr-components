@@ -49,11 +49,10 @@ export class CheckboxGroup<T extends string = string> {
 	}
 
 	toggle(value: T, force?: boolean): void {
-		const shouldSelect = force ?? !this.selected.has(value);
-		if (shouldSelect) {
-			this.selected.add(value);
-		} else {
+		if (this.selected.has(value)) {
 			this.selected.delete(value);
+		} else {
+			this.selected.add(value);
 		}
 	}
 

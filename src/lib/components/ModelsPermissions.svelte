@@ -1,13 +1,21 @@
 <script lang="ts">
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+	import type { CheckboxGroup } from './CheckboxList.svelte';
 	export type CBModels = Record<string, HTMLInputElement>;
 	export type TProps = {
 		userRoles: string[];
 		modelName: string;
 		models: Models;
+		cbGroup: CheckboxGroup | undefined;
 		modelsPermissions: (modelName: string, model: Model) => void;
 	};
-	let { userRoles, modelName, models = $bindable(), modelsPermissions }: TProps = $props();
+	let {
+		userRoles,
+		modelName,
+		models = $bindable(),
+		modelsPermissions,
+		cbGroup = $bindable()
+	}: TProps = $props();
 	// rolesMap holds set of selected roles
 	const rolesMap = new SvelteMap<string, SvelteSet<string>>();
 
@@ -56,12 +64,20 @@
 		}
 
 		if (set.has(role)) {
+			console.log('delete', role);
 			set.delete(role);
 		} else {
+			console.log('add', role);
 			set.add(role);
 		}
+
 		if (models[modelName]) {
 			models[modelName].permissions = [...set].join(' ') as string;
+			if (models[modelName].permissions) {
+				cbGroup?.add(modelName);
+			} else {
+				cbGroup?.delete(modelName);
+			}
 			modelsPermissions(modelName, models[modelName]);
 		}
 	}

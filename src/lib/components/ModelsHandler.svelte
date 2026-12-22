@@ -4,6 +4,10 @@
 	import { capitalize, stringToFieldObject } from '../../lib/utils/client-helpers.js';
 	import Tooltip from '../../lib/utils/reactive-tooltip.js';
 	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
+	import CheckboxList, {
+		CheckboxGroup,
+		normalizeOption
+	} from '#lib/components/CheckboxList.svelte';
 
 	let tooltip: Tooltip = new Tooltip();
 	// Track child component references per model name

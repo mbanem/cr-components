@@ -5,7 +5,7 @@
 	import RadioList, { RadioGroup, normalizeOption } from '#lib/components/RadioList.svelte';
 	import CheckboxList, { CheckboxGroup } from '#lib/components/CheckboxListFull.svelte';
 	import type { PageProps, PageData } from '../$types';
-	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
+	import ModelsHandler from './ModelsHandler.svelte';
 	// import Confirmation from '#lib/components/Confirmation.svelte';
 	import Modal from '#lib/components/ModalDlg.svelte';
 	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
@@ -61,7 +61,8 @@
 			['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4']
 		)
 	);
-	let cbGroup = $state<string[]>([]);
+	// cbGroup should be a CheckboxGroup instance holding selecred chackboxes
+	let cbGroup = $state<CheckboxGroup>();
 	const exclude = 'Exclude';
 	const authenticationOptions = [
 		'password-based',
@@ -168,9 +169,9 @@
 				payload[key] = el.value;
 			}
 		}
-		// if (appFeatures.length) {
-		// 	payload['features'] = $state.snapshot(appFeatures);
-		// }
+		if (appFeatures.length) {
+			payload['features'] = $state.snapshot(appFeatures);
+		}
 
 		// payload['selectedModels'] = $state.snapshot(selectedModels);
 
@@ -201,8 +202,8 @@
 	}
 
 	let buttonNotAllowed = $derived(
-		// selectedModels.size === 0 &&
-		appFeatures.length === 0 &&
+		cbGroup?.count === 0 &&
+			appFeatures.length === 0 &&
 			componentsGroup?.count === 0 &&
 			rbAuthentication.is(exclude) &&
 			rbAuthorization.is(exclude)
@@ -257,7 +258,11 @@
 	}
 
 	async function renderPermissions() {
-		console.log('renderPermissions', JSON.stringify(getSelectedModels(), null, 2));
+		console.log('selected', cbGroup?.join(','));
+		// for (const mName of cbGroup?.join(',').split(',')) {
+		// 	console.log('-----', JSON.stringify(models[mName]));
+		// }
+		console.log('render Permissions', JSON.stringify(getSelectedModels(), null, 2));
 		const confirmed = await noModelsDialog.confirm(noModelsPrompt);
 		console.log('noModelsDialog answered', confirmed);
 		return confirmed;
@@ -270,20 +275,22 @@
 	{JSON.stringify(componentsGroup?.count)}
 	{componentsGroup ? JSON.stringify([...componentsGroup.selected]) : ''}
 </p>
+<p>count {cbGroup?.count} selected {cbGroup?.join(', ')}</p>
 <svelte:head>
 	<title>CRUD Support</title>
 </svelte:head>
 
 <button onclick={renderPermissions}>permissions</button>
+
 {#snippet appIncludes()}
-	<!-- <label for="Navbar" class="app-labels">
+	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
 		Include navbar in app root +layout.svelte
 	</label>
 	<label for="ThemeIcon" class="app-labels">
 		<input type="checkbox" id="ThemeIcon" value="ThemeIcon" bind:group={appFeatures} />
 		Include dark/light/system theme icon
-	</label> -->
+	</label>
 	<div class="two-columns">
 		<div class="authentication">
 			<RadioList
@@ -304,7 +311,7 @@
 	</div>
 {/snippet}
 
-{#snippet row(cbGroup: CheckboxGroup, item: TLabelValue)}
+{#snippet row(cbGroup: CheckboxGroup, item: TLabelValueSelected)}
 	<!-- {console.log('raw called item item', item)} -->
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
 		<div class="checkbox-item">

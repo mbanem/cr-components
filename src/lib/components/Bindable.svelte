@@ -13,7 +13,7 @@
 -->
 
 <script lang="ts" module>
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	// in order to export a function to parent we need a script with context module
 	// beside the regular script block
 

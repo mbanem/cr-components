@@ -4,6 +4,7 @@
 	import { capitalize, stringToFieldObject } from '../../lib/utils/client-helpers.js';
 	import Tooltip from '../../lib/utils/reactive-tooltip.js';
 	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
+	import CheckboxList from '#lib/components/CheckboxList.svelte';
 
 	let tooltip: Tooltip = new Tooltip();
 	// Track child component references per model name
@@ -440,11 +441,12 @@
 
 {#snippet summaryDetailsModels()}
 	{#if !isLoading}
-		<div bind:this={modelWrapperEl} class="model-wrapper">
+		<!-- <div bind:this={modelWrapperEl} class="model-wrapper">
 			{#each Object.entries(models) as [modelName] (modelName)}
 				{@render summaryDetailsModel(modelName)}
 			{/each}
-		</div>
+		</div> -->
+		<CheckboxList options={Object.keys(models)} row="{summaryDetails}}"></CheckboxList>
 	{/if}
 {/snippet}
 

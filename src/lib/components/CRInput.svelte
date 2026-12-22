@@ -1,6 +1,6 @@
 <script lang="ts">
 	//  components/CRInput.svelte
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import * as utils from '#lib/utils';
 	import { onMount } from 'svelte';
 	type TExportValueOn = 'keypress' | 'keypress|blur' | 'enter' | 'blur' | 'enter|blur';

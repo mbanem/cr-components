@@ -32,7 +32,7 @@
 </script>
 
 <p>selected {cbGroup.join(', ')} # {cbGroup.count}</p>
-{#snippet row(cbGroup: CheckboxGroup, item: TLabelValue)}
+{#snippet row(cbGroup: CheckboxGroup, item: TLabelValueSelected)}
 	<!-- {console.log('raw called item item', item)} -->
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
 		<div class="checkbox-item">

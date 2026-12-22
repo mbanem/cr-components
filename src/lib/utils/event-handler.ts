@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 // ✅ Keep type definitions
 export const CEvent = {
@@ -8,14 +8,17 @@ export const CEvent = {
 	dragstart: 'dragstart',
 	dragover: 'dragover',
 	dragend: 'dragend',
-	drop: 'drop',
+	drop: 'drop'
 } as const;
 type THandler = (e: MouseEvent) => void;
 type THandlers = Record<string, THandler>;
 type TDragDropHandlers = Record<string, (e: DragEvent) => void>;
 
 export type TEventType = (typeof CEvent)[keyof typeof CEvent];
-export type TMap = Map<TEventType, { callback: (event: MouseEvent) => void; listener: (e: MouseEvent) => void }>;
+export type TMap = Map<
+	TEventType,
+	{ callback: (event: MouseEvent) => void; listener: (e: MouseEvent) => void }
+>;
 
 export type TEventHandlerReturnValue = () => {
 	setup(wrapper: HTMLElement | string, eventHandlers?: THandlers): void;
@@ -114,7 +117,7 @@ export const createEventHandler = () => {
 			dragstart: handleDragStart,
 			dragover: handleDragOver,
 			drop: handleDrop,
-			dragend: handleDragEnd,
+			dragend: handleDragEnd
 		};
 		// Attach listeners
 		for (const [eventType, handler] of Object.entries(handlers)) {
@@ -211,7 +214,10 @@ export const createEventHandler = () => {
 				for (const [eventType, { callback: _, listener: ls }] of eventMap as TMap) {
 					(wrapper as HTMLElement).removeEventListener(eventType, ls);
 					if (browser) {
-						localStorage.setItem(`click-over-out${ix++}`, `${eventType} ${wrapper.innerText.slice(0, 20)}`);
+						localStorage.setItem(
+							`click-over-out${ix++}`,
+							`${eventType} ${wrapper.innerText.slice(0, 20)}`
+						);
 					}
 				}
 			});
@@ -219,7 +225,10 @@ export const createEventHandler = () => {
 				for (const [eventType, handler] of Object.entries(obj.handlers)) {
 					obj.wrapper.removeEventListener(eventType as TEventType, handler as THandler);
 					if (browser) {
-						localStorage.setItem(`drag-drop${iy++}`, `${eventType} ${obj.wrapper.innerText.slice(0, 20)}`);
+						localStorage.setItem(
+							`drag-drop${iy++}`,
+							`${eventType} ${obj.wrapper.innerText.slice(0, 20)}`
+						);
 					}
 				}
 			});
@@ -227,6 +236,6 @@ export const createEventHandler = () => {
 			dropWrappers.clear();
 			wrapperListeners = new WeakMap<HTMLElement, TMap>();
 			ehHandlersWM = new WeakMap<HTMLElement, THandlers>();
-		},
+		}
 	};
 };

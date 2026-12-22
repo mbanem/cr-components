@@ -2,7 +2,7 @@
 	/*	used as a regular button getting URL to navigate on click
 			with title and CSS style string to style it completely
 	*/
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 

@@ -1,4 +1,4 @@
-// import { browser } from '$app/environment'
+// import { browser } from '$app/env'
 type TDragDropHandlers = Record<string, (e: DragEvent) => void>;
 
 // ✅ Keep type definitions
@@ -9,7 +9,7 @@ export const CEvent = {
 	dragstart: 'dragstart',
 	dragover: 'dragover',
 	dragend: 'dragend',
-	drop: 'drop',
+	drop: 'drop'
 } as const;
 // const draggable = 'draggable'
 type cleanup = () => void;
@@ -17,7 +17,10 @@ type THandler = (e: MouseEvent) => void;
 type THandlers = Record<string, THandler>;
 
 export type TEventType = (typeof CEvent)[keyof typeof CEvent];
-export type TMap = Map<TEventType, { callback: (event: MouseEvent) => void; listener: (e: MouseEvent) => void }>;
+export type TMap = Map<
+	TEventType,
+	{ callback: (event: MouseEvent) => void; listener: (e: MouseEvent) => void }
+>;
 
 export type TEventHandlerReturnValue = () => {
 	setup(wrapper: HTMLElement | string, eventHandlers?: THandlers): void;
@@ -110,7 +113,7 @@ export const createEventHandler = () => {
 			dragstart: handleDragStart,
 			dragover: handleDragOver,
 			drop: handleDrop,
-			dragend: handleDragEnd,
+			dragend: handleDragEnd
 		};
 		// Attach listeners
 		for (const [key, value] of Object.entries(handlers)) {
@@ -166,7 +169,9 @@ export const createEventHandler = () => {
 					if (handlers[eventType]) {
 						if (!eventMap.has(eventType as TEventType)) {
 							// create a new event handler for (wrapperEl child and its data-event-list events
-							const handler = (ehHandlersWM?.get(wrapperEl as HTMLElement) as THandlers)[eventType] as THandler;
+							const handler = (ehHandlersWM?.get(wrapperEl as HTMLElement) as THandlers)[
+								eventType
+							] as THandler;
 
 							const listener = (event: MouseEvent) => {
 								event.preventDefault();
@@ -226,6 +231,6 @@ export const createEventHandler = () => {
 			for (const clean of cleanupDragDropHandlers) {
 				(clean as cleanup)();
 			}
-		},
+		}
 	};
 };
