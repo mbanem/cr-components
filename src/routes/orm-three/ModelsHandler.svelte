@@ -30,7 +30,8 @@
 		appName
 	}: TProps = $props();
 
-	// console.log(`[ModelsHandler] props ${JSON.stringify(models, null, 2)}`);
+	cbGroup = new CheckboxGroup(Object.keys(models));
+	console.log(`[Local ModelsHandler] cbGroup ${JSON.stringify(cbGroup, null, 2)}`);
 	for (const [modelName, model] of Object.entries(models)) {
 		model.routeName = modelName.toLowerCase();
 	}
@@ -80,7 +81,7 @@
 		cb.checked = model.permissions !== '';
 	};
 	export const exportModels = async (e?: Event) => {
-		console.log('EXPORT MODELS entry point');
+		console.log('Local EXPORT MODELS entry point');
 		if (e?.type === 'click') {
 			e.preventDefault();
 			const cb = e.target as HTMLInputElement;
@@ -312,9 +313,9 @@
 		}
 	}
 	function setRouteName(e: FocusEvent, modelName: string) {
-		console.log('onChange', (e.currentTarget as HTMLInputElement).value, modelName);
+		console.log('Local onChange', (e.currentTarget as HTMLInputElement).value, modelName);
 		models[modelName].routeName = (e.currentTarget as HTMLInputElement).value.toLowerCase();
-		console.log('read model routeName', models[modelName].routeName);
+		console.log('Local read model routeName', models[modelName].routeName);
 	}
 </script>
 

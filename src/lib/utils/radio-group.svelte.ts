@@ -1,3 +1,8 @@
+// This instance holds value of all redios as keys
+// holding their status and a selected radio while
+// exposing some propertise amd methods for managing
+// the list of radio elements
+
 export class RadioGroup<T extends string = string> {
 	readonly options: readonly T[];
 	selected = $state<T | undefined>(undefined);
@@ -35,7 +40,7 @@ export class RadioGroup<T extends string = string> {
 	reset(): void {
 		this.selected = this.initial;
 	}
-	joinValues(separator = ' '): string {
+	join(separator = ' '): string {
 		return [...this.options].join(separator);
 	}
 }

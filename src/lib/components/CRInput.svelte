@@ -126,11 +126,11 @@
 		event.preventDefault();
 		labelStyle = labelUp;
 		if (event.key === 'Tab') return;
-		console.log('value', value);
+		// console.log('value', value);
 		if (value && (value as string).length > 0) {
 			if (capitalize) {
 				value = capitalize(value as string);
-				console.log('capitalized', value);
+				// console.log('capitalized', value);
 			}
 			if (
 				(exportValueOn as TExportValueOn).includes('keypress') ||

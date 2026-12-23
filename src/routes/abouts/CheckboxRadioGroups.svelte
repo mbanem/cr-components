@@ -4,18 +4,17 @@
 	// checkbox/radio group expects {label:string, value:string } for label
 	// and for chackbox value, but when only one string is specified it uses
 	// it for both prepared by the normalizeOption
-	export function normalizeOption(item: TCROptionItem): { label: string; value: string } {
-		return typeof item === 'string' ? { label: item, value: item } : item;
+	export function normalizeOption(item: TCROptionItem): TLabelValueSelected {
+		return typeof item === 'string'
+			? { label: item, value: item, selected: false }
+			: { label: item.label, value: item.value, selected: item.selected ?? false };
 	}
 </script>
 
 <script lang="ts">
-	import RadioList, { RadioGroup } from '#lib/components/RadioList.svelte';
+	import RadioList, { RadioGroup } from '#lib/components/RadioList.svelte'; // TODO
 	// common options type form chackbox and radion groups
 	// type TCROptionItem = string | { label: string; value: string };
-	// function normalizeOption(item: TCROptionItem): { label: string; value: string } {
-	// 	return typeof item === 'string' ? { label: item, value: item } : item;
-	// }
 
 	let hoveredComponent = $state<string | null>('');
 	// checkbox group options
@@ -31,7 +30,7 @@
 			['Gemini', 'three']
 		)
 	);
-	console.log('cbGroup', JSON.stringify(cbGroup));
+	console.log('CheckboxRadioGroups cbGroup', JSON.stringify(cbGroup));
 	// radio group options
 	const rbOptions = [
 		'Hallelujah',
@@ -49,17 +48,17 @@
 
 	function render() {
 		// console.log('Selected:', cbGroup.array, cbGroup.selected);
-		console.log('Selected:', rbGroup.joinValues(', '), rbGroup.selected);
+		console.log('Selected:', rbGroup.join(', '), rbGroup.selected);
 		console.log('isMercedes selected?', rbGroup.is('B200'));
 	}
 </script>
 
 <button type="button" onclick={render}>Log selected</button>
 
-<p>Count: {cbGroup.count}</p>
-<p>Selected: {cbGroup.join(', ')}</p>
+<p>Count: {cbGroup.countSelected}</p>
+<p>Selected: {cbGroup.joinSelected(', ')}</p>
 
-{#snippet row(item)}
+{#snippet row(item: TLabelValueSelected)}
 	<div
 		class="component-row"
 		class:is-highlighted={hoveredComponent === item.value}

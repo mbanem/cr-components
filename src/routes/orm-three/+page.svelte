@@ -1,11 +1,14 @@
 <script lang="ts">
+	// this page is built inside a SvelteKit app for convenience and
+	// should be imported into the CRUD Supprrt Webview Extension
+	// changing some of methods and imports
 	import { vscode } from '../../lib/utils/event-handler.browser';
 	import { onMount, tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import RadioList, { RadioGroup, normalizeOption } from '#lib/components/RadioList.svelte';
-	import CheckboxList, { CheckboxGroup } from '#lib/components/CheckboxListFull.svelte';
+	import CheckboxList, { CheckboxGroup } from '#lib/components/CheckboxRowList.svelte';
 	import type { PageProps, PageData } from '../$types';
-	import ModelsHandler from './ModelsHandler.svelte';
+	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
 	// import Confirmation from '#lib/components/Confirmation.svelte';
 	import Modal from '#lib/components/ModalDlg.svelte';
 	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
@@ -29,7 +32,7 @@
 	// let { data, params }: PageData | PageProps = $props();
 	let { data } = $props();
 	// permissions are not used in UI? TODO
-	let models = $state(
+	let models = $derived(
 		Object.fromEntries(
 			Object.entries(data.models).map(([k, v]) => [
 				k,
@@ -37,10 +40,10 @@
 			])
 		)
 	);
-	const schemaModels = Object.keys(models);
+	const schemaModelNames = Object.keys(models);
 	let isLoading = $state(true);
 	// let userRoles = ['USER', 'ADMIN', 'VISITOR', 'MODERTOR'];
-	let userRoles = $state(Object.keys(Object.values(data.enums)[0] as TEnum).filter(Boolean));
+	let userRoles = $derived(Object.keys(Object.values(data.enums)[0] as TEnum).filter(Boolean));
 	// console.log('+page props', userRoles);
 	setTimeout(() => {
 		isLoading = false; // simulation of getting data from server
@@ -54,12 +57,11 @@
 		{ label: 'PhoneNumber', value: 'PhoneNumber.mp4', selected: true },
 		{ label: 'RadioGroup', value: 'RadioGroup.mp4', selected: true }
 	];
-	// let componentsGroup = $state<CheckboxGroup>();
-	// Single source of truth: parent owns both options' values and initial selection
+	// Single source of truth: parent owns both options' labels, values and initial selection
 	let componentsGroup = $state(
 		new CheckboxGroup(
 			componentsOptions.map((item) => normalizeOption(item).value)
-			// ['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4']
+			// ['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4'] // initial selectons
 		)
 	);
 	const appFeaturesOptions = [
@@ -67,10 +69,14 @@
 		'Include dark/light/system theme icon'
 	];
 	let appFeaturesGroup = $state(
-		new CheckboxGroup(appFeaturesOptions.map((item) => normalizeOption(item).value))
+		new CheckboxGroup(
+			appFeaturesOptions.map((item) => normalizeOption(item).value)
+			// ['Include dark/light/system theme icon'] // initial selectons
+		)
 	);
-	let modelsGroup = $state<TCheckboxGroup | undefined>(undefined);
-	const exclude = 'Exclude';
+	// console.log(`appFeaturesGroup`, JSON.stringify(appFeaturesGroup, null, 2));
+	let modelsGroup = $state<TCheckboxGroup | undefined>(undefined) as TCheckboxGroup;
+	const exclude = 'Exclude'; // repeated string DRY
 	const authenticationOptions = [
 		'password-based',
 		'multi-factor MFA',
@@ -141,7 +147,7 @@
 	// NOTE selectedModels are maintained by CRModelPermissionHandler
 	// when any checkbox on a component model list is selected by permissions
 	// the component keeps this selectedModels in sync
-	let selectedModels = $state<SvelteMap<string, Model>>(new SvelteMap<string, SelectedModel>());
+	let selectedModels = $state(new SvelteMap<ModelName, SelectedModel>());
 	let extraModels = $state(new SvelteMap<string, Model>());
 	// // what components users want to include in newnly generated pages
 
@@ -149,14 +155,14 @@
 	// let appFeatures: string[] = $state([]);
 
 	async function getPayload() {
-		if (modelsGroup?.count === 0) {
+		if (modelsGroup?.countSelected === 0) {
 			// without selected models CRComponents can be copied into /lib/components,
 			// navbar, theme toggler, authentication and authorization be installed
 			// so we should ask user if it is the intention
 			const confirmed = await noModelsDialog.confirm(noModelsPrompt);
-			console.log('noModelsDialog answered', confirmed);
+			// console.log('noModelsDialog answered', confirmed);
 			if (!confirmed) {
-				console.log(`cancelling`);
+				// console.log(`cancelling`);
 				return null;
 			}
 			showModal = true;
@@ -172,10 +178,10 @@
 		if (!rbAuthorization.is(exclude)) {
 			payload['authorization'] = rbAuthorization.checked;
 		}
-		if (!appFeaturesGroup.isEmpty) {
-			payload['navbar-theme'] = appFeaturesGroup.join(',').split(',');
+		if (!appFeaturesGroup.noSelected) {
+			payload['navbar-theme'] = appFeaturesGroup.joinSelected(',').split(',');
 		}
-		if (!modelsGroup?.isEmpty) {
+		if (!modelsGroup?.noSelected) {
 			const selectedModels: Record<
 				ModelName,
 				| {
@@ -189,10 +195,9 @@
 				payload['models'] = selected;
 			}
 		}
-		if (!componentsGroup?.isEmpty) {
+		if (!componentsGroup?.noSelected) {
 			payload['components'] = componentsGroup?.array;
 		}
-		console.log('OrmThree payload', JSON.stringify(payload, null, 2));
 		return payload;
 	}
 
@@ -225,9 +230,9 @@
 	}
 
 	let buttonNotAllowed = $derived(
-		modelsGroup?.count === 0 &&
-			appFeaturesGroup.count === 0 &&
-			componentsGroup.count === 0 &&
+		modelsGroup?.countSelected === 0 &&
+			appFeaturesGroup.countSelected === 0 &&
+			componentsGroup.countSelected === 0 &&
 			rbAuthentication.is(exclude) &&
 			rbAuthorization.is(exclude)
 	);
@@ -260,7 +265,7 @@
 				isLoading = false;
 			};
 			window.addEventListener('message', handler);
-			console.log('[OrmThree] mounted event listener for "message"');
+			// console.log('[OrmThree] mounted event listener for "message"');
 
 			return () => {
 				window.removeEventListener('message', handler);
@@ -275,7 +280,7 @@
 		for (const [modelName, model] of Object.entries(models)) {
 			if (model.permissions) {
 				// selected[key] = { routeName: value.routeName, permissions: value.permissions.trim() };
-				if (schemaModels.includes(modelName)) {
+				if (schemaModelNames.includes(modelName)) {
 					// original schema models are held at server so add only
 					// routeName and permissions on modelName
 					selected[modelName] = {
@@ -290,48 +295,39 @@
 		return selected;
 	}
 
-	async function renderPermissions() {
-		console.log('selected', cbGroup?.join(','));
-		// for (const mName of cbGroup?.join(',').split(',')) {
-		// 	console.log('-----', JSON.stringify(models[mName]));
-		// }
-		console.log('render Permissions', JSON.stringify(getSelectedModels(), null, 2));
-		const confirmed = await noModelsDialog.confirm(noModelsPrompt);
-		console.log('noModelsDialog answered', confirmed);
-		return confirmed;
-	}
+	// async function renderPermissions() {
+	// 	console.log('getPayload', JSON.stringify(getPayload(), null, 2));
+	// 	console.log('selected', modelsGroup?.joinSelected(','));
+	// 	// for (const mName of modelsGroup?.join(',').split(',')) {
+	// 	// 	console.log('-----', JSON.stringify(models[mName]));
+	// 	// }
+	// 	console.log('componentsGroup', componentsGroup.joinSelected(', '));
+	// 	console.log('render Permissions', JSON.stringify(getSelectedModels(), null, 2));
+	// 	const confirmed = await noModelsDialog.confirm(noModelsPrompt);
+	// 	console.log('noModelsDialog answered', confirmed);
+	// 	return confirmed;
+	// }
 	// $effect(() => {
 	// 	console.log('[OrmThree] CG reference:', modelsGroup);
-
 	// 	console.log('[OrmThree] CG selected:', modelsGroup?.array);
-
-	// 	console.log('[OrmThree] CG joined:', modelsGroup?.join());
+	// 	console.log('[OrmThree] CG joined:', modelsGroup?.joinSelected());
 	// });
 </script>
 
-<p>
-	{JSON.stringify(appFeaturesGroup.join(', '))}
+<!-- <p>
+	{JSON.stringify(appFeaturesGroup.joinSelected(', '))}
 	{JSON.stringify(rbAuthentication.checked)}
 	{JSON.stringify(rbAuthorization.checked)}
-	{JSON.stringify(JSON.stringify(componentsGroup.array))}
-	modelsGroup: {JSON.stringify(JSON.stringify(modelsGroup))}
-</p>
-<p>count {cbGroup?.count} selected {cbGroup?.join(', ')}</p>
+	{JSON.stringify(JSON.stringify(componentsGroup.joinSelected(', ')))}
+	modelsGroup: {JSON.stringify(modelsGroup?.joinSelected(', '))}
+</p> -->
 <svelte:head>
 	<title>CRUD Support</title>
 </svelte:head>
 
-<button onclick={renderPermissions}>permissions</button>
+<!-- <button onclick={renderPermissions}>permissions</button> -->
 
 {#snippet appIncludes()}
-	<!-- <label for="Navbar" class="app-labels">
-		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
-		Include navbar in app root +layout.svelte
-	</label>
-	<label for="ThemeIcon" class="app-labels">
-		<input type="checkbox" id="ThemeIcon" value="ThemeIcon" bind:group={appFeatures} />
-		Include dark/light/system theme icon
-	</label> -->
 	<div style="margin-bottom:1rem;">
 		<CheckboxList options={appFeaturesOptions} bind:cbGroup={appFeaturesGroup}></CheckboxList>
 	</div>
@@ -355,8 +351,8 @@
 	</div>
 {/snippet}
 
-{#snippet row(componentsGroup: CheckboxGroup, item: TLabelValueSecected)}
-	<!-- {console.log('raw called item item', item)} -->
+{#snippet componentsList(componentsGroup: TCheckboxGroup, item: TLabelValueSelected)}
+	{console.log('componentsList', JSON.stringify(componentsGroup))}
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
 		<div class="checkbox-item">
 			<label for={item.label}>
@@ -365,7 +361,7 @@
 					type="checkbox"
 					value={item.value}
 					checked={componentsGroup.has(item.value)}
-					onchange={(e) => componentsGroup.setChecked(item.value, e.currentTarget.checked)}
+					onchange={(e) => componentsGroup.toggleState(item.value)}
 				/>
 				{item.label}
 			</label>
@@ -389,7 +385,8 @@
 		{@render appIncludes()}
 
 		<div class="embellishments">
-			<CheckboxList options={componentsOptions} bind:cbGroup={componentsGroup} {row}></CheckboxList>
+			<CheckboxList options={componentsOptions} bind:cbGroup={componentsGroup} row={componentsList}
+			></CheckboxList>
 		</div>
 		<div class="buttons-row">
 			<button
@@ -415,6 +412,7 @@
 	<div class="application-settings">
 		{@render leftColumn()}
 	</div>
+	{console.log('setting <ModelsHandler')}
 	<ModelsHandler bind:models {isLoading} bind:cbGroup={modelsGroup} bind:userRoles {appName}
 	></ModelsHandler>
 </div>
@@ -457,26 +455,6 @@
 		</div>
 	</div>
 {/snippet}
-
-<!-- 
-<dialog bind:this={modalEl}>
-	{#snippet header()}
-		{videoName}
-	{/snippet}
-	<div class="modal">
-		<p style="color:brown;padding:0;margin:0 0 6px 0;">
-			Without selected models the extension could
-		</p>
-		<pre>
-1) install selected components into /lib/components/
-2) if theme icon is selected navbar will be created
-3) if navbar is selected log-in/out buttons are included
-4) install selected type authentication
-5) install selected type authorization
-6) if 4/5 is selected a fake-user with email/password 
-    as a VISITOR will be established</pre>
-	</div>
-</dialog> -->
 <ConfirmModal bind:this={noModelsDialog} />
 
 <style lang="scss">
@@ -592,14 +570,14 @@
 		opacity: 0.3;
 		cursor: not-allowed !important;
 	}
-	.app-labels {
-		color: var(--checkbox-label-color);
-		margin: 3px 0 3px 1rem;
+	// .app-labels {
+	// 	color: var(--checkbox-label-color);
+	// 	margin: 3px 0 3px 1rem;
 
-		&:last-of-type {
-			margin-bottom: 1rem;
-		}
-	}
+	// 	&:last-of-type {
+	// 		margin-bottom: 1rem;
+	// 	}
+	// }
 
 	.authentication,
 	.authorization {
@@ -704,14 +682,11 @@
 
 		.component-row {
 			display: flex;
-			// align-items: center;
 			width: 100%;
 			height: 22px;
 			padding: 1px 5px;
 			border-radius: 4px;
 			transition: background-color 120ms ease;
-			// background-color: transparent;
-			// color: var(--camera-color);
 			&.is-highlighted {
 				background-color: var(--camera-bg-color-focus);
 			}

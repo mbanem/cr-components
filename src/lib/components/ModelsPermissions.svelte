@@ -18,7 +18,6 @@
 	}: TProps = $props();
 	// rolesMap holds set of selected roles
 	const rolesMap = new SvelteMap<string, SvelteSet<string>>();
-	// console.log('ModelsPermissions cbGroup', JSON.stringify(cbGroup));
 	// when dropdown is opened set the current selectedModelName
 	let selectedModelName = $state('');
 	let dropdownEl: HTMLDivElement;
@@ -27,7 +26,6 @@
 	// called by ModelsHandler when its checkbox is clicked as it cannot
 	// be selected with no permissions, so we open permmissions dropdown
 	export function openRolesSelector(targetModelName: string) {
-		// console.log('openRolesSelector entry point', modelName);
 		if (targetModelName !== modelName) return;
 
 		let el = document.getElementById(modelName) as HTMLElement;
@@ -37,7 +35,7 @@
 		openPermissionsDropdown(span, targetModelName);
 	}
 
-	// drop down got role selected it should toggle selected role
+	// when drop down got role selected it should toggle selected role
 	// clear if already selected or selected otherwise
 	async function openPermissionsDropdown(el: HTMLElement, model: string) {
 		console.log('role selected', model);
@@ -72,16 +70,18 @@
 		}
 		// permissions are held in models so OrmThree should examine
 		// models that have permissions to qualify as selected
+		// or read modelsGroup list-object sent allong the chain as cbGroup
 		if (models[modelName]) {
 			models[modelName].permissions = [...set].join(' ') as string;
+
 			if (models[modelName].permissions) {
-				cbGroup.add(modelName);
+				cbGroup.addOne(modelName);
 			} else {
 				cbGroup.delete(modelName);
 			}
 			modelsPermissions(modelName, models[modelName]);
 		}
-		console.log('ModelsPermissions cbGroup', cbGroup.join(', '));
+		console.log('ModelsPermissions cbGroup', cbGroup.joinSelected(', '));
 	}
 	function hideDropdown(e: MouseEvent) {
 		e.preventDefault();
@@ -109,9 +109,8 @@
 		onmouseover={(e) => e.preventDefault()}
 		onfocus={() => {}}
 	>
-		<!-- selected roles block list TODO onmouseleave={dismiss}-->
+		<!-- selected roles block list -->
 		<div class="role-list" role="presentation" data-model={modelName}>
-			<!-- ERROR {@const selected = rolesMap.get(modelName) ?? new SvelteSet()} -->
 			{#if selected.size}
 				{#each [...selected] as role (role)}
 					<span class="badge">

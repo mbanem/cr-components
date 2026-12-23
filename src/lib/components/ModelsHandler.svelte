@@ -10,10 +10,10 @@
 	} from '#lib/components/CheckboxList.svelte';
 
 	let tooltip: Tooltip = new Tooltip();
-	// Track child component references per model name
-	// click on a select modelname checkbox will call openRolesSelector method on userRolesEls[modelName]
+	// Track child component references for MpdelsPermissions per model name
+	// click on a select modelname checkbox will call openRolesSelector method 
+	// on userRolesEls[modelName] object reference
 	let userRolesEls = $state<Record<string, ReturnType<typeof ModelPermissions>>>({});
-	// export type CBModels = Record<string, HTMLInputElement>;
 	export type TProps = {
 		models: Models;
 		cbGroup: TCheckboxGroup;
@@ -64,15 +64,6 @@
 	const nuiRegex = new RegExp(`\\b@id|@defaults|@unique\\b`, 'g');
 
 	export const modelsPermissions = (modelName: string, model: Model) => {
-		// if (model.permissions) {
-		// console.log(`[ModelsHandler] inside modelsPermissions`);
-		// 	if (!selectedModels.has(modelName)) {
-		// 		// console.log(`[ModelsHandler] add permission ${JSON.stringify(model.permissions)}`);
-		// 		selectedModels.set(modelName, model);
-		// } else {
-		// 	selectedModels.delete(modelName);
-		// 	// console.log(`[ModelsHandler] remove permission ${JSON.stringify(model.permissions)}`);
-		// }
 		const cb = modelWrapperEl?.querySelector(
 			`input[type=checkbox][value=${modelName}]`
 		) as HTMLInputElement;
@@ -86,25 +77,22 @@
 			const modelName = cb.value;
 			let model: Model;
 			if ((model = models[modelName] as Model)) {
-				// console.log('model found', model, model.permissions);
 				if (!model.permissions) {
 					await tick();
 					cb.checked = false;
 					await tick();
 					if (userRolesEls[modelName]) {
-						// checkbox cannot be selected by click -- it is checked by permissions when any is selected
+						// checkbox cannot be selected by click -- it is only checked 
+						// by ModelsPermissons when there are Roles selected
 						userRolesEls[modelName].openRolesSelector(modelName);
 					}
 				}
 			}
 			await tick();
-			// console.log('click event', cb.checked, modelName);
 			return;
 		}
-		// selectedModels = {};
 		await tick();
 		for (const [modelName, model] of Object.entries(models)) {
-			// console.log('loop', modelName);
 			const routeInput = modelWrapperEl?.querySelector(`#route${modelName}`) as HTMLInputElement;
 			const routeName = routeInput?.value ?? modelName.toLowerCase();
 			const permissions = models[modelName]?.permissions as string;
@@ -206,9 +194,7 @@
 		};
 
 		newModelName = '';
-		// if (Object.keys(selectedModels).length > 0) {
 		exportModels();
-		// }
 	}
 
 	async function deleteModel(e: MouseEvent, targetModelName: string) {
@@ -290,7 +276,6 @@
 		} finally {
 			rbGroup = '';
 			if (target) target.checked = false;
-			// if (Object.keys(selectedModels).length > 0) exportModels();
 		}
 	}
 
@@ -368,8 +353,8 @@
 	/>
 {/snippet}
 
-{#snippet summaryDetailsModel(item: TLabelValueSecected)}
-	<!-- {console.log('summaryDetailsModel', item.value)} -->
+{#snippet summaryDetailsModel(item: TLabelValueSelected)}
+	{console.log('summaryDetailsModel', item.value)}
 	{@const modelName = item.value}
 	{@const modely = models[modelName] as Model}
 	<!-- onchange={exportModels} -->
@@ -449,9 +434,6 @@
 {#snippet summaryDetailsModels()}
 	{#if !isLoading}
 		<div bind:this={modelWrapperEl} class="model-wrapper">
-			<!-- {#each Object.entries(models) as [modelName] (modelName)}
-				{@render summaryDetailsModel(modelName)}
-			{/each} -->
 			<CheckboxList options={Object.keys(models)} bind:cbGroup row={summaryDetailsModel}
 			></CheckboxList>
 		</div>
@@ -461,7 +443,6 @@
 <div class="container">
 	<div class="schema-container">
 		<p class="orm-models-caption">ORM Models -- and Route Names</p>
-		<!-- <p class="select-all" onclick={toggleSelectAllModels} aria-hidden={true}>(select all)</p> -->
 		<div bind:this={modelWrapperEl} class="model-wrapper">
 			{#if isLoading}
 				<div class="spinner-wrapper">
@@ -469,6 +450,7 @@
 				</div>
 			{/if}
 			{#if !isLoading && Object.keys(models).length > 0}
+				{console.log(`before render summaryDetailsModels`)}
 				{@render summaryDetailsModels()}
 			{/if}
 		</div>

@@ -26,8 +26,8 @@ declare global {
 
 	export type TCheckboxGroup<T extends string = string> =
 		import('#lib/utils/checkbox-group.svelte.js').CheckboxGroup<T>;
-	export type TLabelValueSecected = { label: string; value: string; selected?: boolean };
-	export type TCROptionItem = string | TLabelValueSecected;
+	export type TLabelValueSelected = { label: string; value: string; selected?: boolean };
+	export type TCROptionItem = string | TLabelValueSelected;
 
 	export const DB_KEYS = ['provider', 'user', 'password', 'host', 'port', 'database'] as const;
 	export type TDB_KEYS = typeof DB_KEYS;
@@ -68,11 +68,13 @@ declare global {
 	// 	permissions?: string;
 	// };
 	// export type SelectedModels = SvelteMap<RouteName, SelectedModel>;
-	export type SelectedModel = {
-		routeName: string;
-		permissions: string;
-	};
-	export type SelectedModels = Record<ModelName, SelectedModel | Model>;
+	export type SelectedModel =
+		| {
+				routeName: string;
+				permissions: string;
+		  }
+		| Model;
+	export type SelectedModels = Record<ModelName, SelectedModel>;
 	export type Components = string[];
 	export type Payload = Record<string, SelectedModels | Model | Components | string>; // { route: string | null } = { route: null };
 	export type TEnum = Record<string, string>;

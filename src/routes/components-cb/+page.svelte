@@ -5,7 +5,7 @@
 	import CheckboxList, {
 		CheckboxGroup,
 		normalizeOption
-	} from '#lib/components/CheckboxListFull.svelte';
+	} from '#lib/components/CheckboxRowList.svelte';
 	let hoveredComponent = $state<string | null>(null);
 
 	function setVideo(name: string) {
@@ -31,7 +31,7 @@
 	);
 </script>
 
-<p>selected {cbGroup.join(', ')} # {cbGroup.count}</p>
+<p>selected {cbGroup.joinSelected(', ')} # {cbGroup.countSelected}</p>
 {#snippet row(cbGroup: CheckboxGroup, item: TLabelValueSelected)}
 	<!-- {console.log('raw called item item', item)} -->
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
@@ -42,7 +42,7 @@
 					type="checkbox"
 					value={item.value}
 					checked={cbGroup.has(item.value) || item.selected}
-					onchange={(e) => cbGroup.setChecked(item.value, e.currentTarget.checked)}
+					onchange={(e) => cbGroup.setState(item.value, e.currentTarget.checked)}
 				/>
 				{item.label}
 			</label>
