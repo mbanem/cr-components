@@ -27,7 +27,7 @@
 	];
 </script>
 
-{#snippet row(item: TLabelValueSelected, i: number)}
+{#snippet row(item: TLabelValueSecected, i: number)}
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
 		<div class="checkbox-item">
 			<label for={item.label}>

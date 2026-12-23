@@ -13,6 +13,9 @@ export class RadioGroup<T extends string = string> {
 		return this.selected !== undefined;
 	}
 
+	get checked(): T {
+		return this.selected as T;
+	}
 	get isEmpty(): boolean {
 		return this.selected === undefined;
 	}

@@ -6,7 +6,7 @@
 		userRoles: string[];
 		modelName: string;
 		models: Models;
-		cbGroup: CheckboxGroup | undefined;
+		cbGroup: TCheckboxGroup;
 		modelsPermissions: (modelName: string, model: Model) => void;
 	};
 	let {
@@ -14,11 +14,11 @@
 		modelName,
 		models = $bindable(),
 		modelsPermissions,
-		cbGroup = $bindable()
+		cbGroup = $bindable<TCheckboxGroup>()
 	}: TProps = $props();
 	// rolesMap holds set of selected roles
 	const rolesMap = new SvelteMap<string, SvelteSet<string>>();
-
+	// console.log('ModelsPermissions cbGroup', JSON.stringify(cbGroup));
 	// when dropdown is opened set the current selectedModelName
 	let selectedModelName = $state('');
 	let dropdownEl: HTMLDivElement;
@@ -70,16 +70,18 @@
 			console.log('add', role);
 			set.add(role);
 		}
-
+		// permissions are held in models so OrmThree should examine
+		// models that have permissions to qualify as selected
 		if (models[modelName]) {
 			models[modelName].permissions = [...set].join(' ') as string;
 			if (models[modelName].permissions) {
-				cbGroup?.add(modelName);
+				cbGroup.add(modelName);
 			} else {
-				cbGroup?.delete(modelName);
+				cbGroup.delete(modelName);
 			}
 			modelsPermissions(modelName, models[modelName]);
 		}
+		console.log('ModelsPermissions cbGroup', cbGroup.join(', '));
 	}
 	function hideDropdown(e: MouseEvent) {
 		e.preventDefault();

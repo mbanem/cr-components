@@ -4,14 +4,10 @@
 	export { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
 	// checkbox/radio group expects string for label and for value,
 	// but when only one is specified it uses it for both
-	export function normalizeOption(item: TCROptionItem): {
-		label: string;
-		value: string;
-		selected: boolean;
-	} {
+	export function normalizeOption(item: TCROptionItem): TLabelValueSecected {
 		return typeof item === 'string'
 			? { label: item, value: item, selected: false }
-			: { label: item.label, value: item.value, selected: item.selected ? item.selected : false };
+			: { label: item.label, value: item.value, selected: item.selected ?? false };
 	}
 </script>
 
@@ -21,26 +17,30 @@
 	let {
 		options,
 		cbGroup = $bindable(),
+		cbGroup = $bindable(),
 		row
 	}: {
 		options: TCROptionItem[];
-		cbGroup: CheckboxGroup;
-		row?: Snippet<[cbGroup: CheckboxGroup<string>, modelName: string]>;
+		cbGroup?: CheckboxGroup<string>;
+		row?: Snippet<[item: TLabelValueSecected, index?: number]>;
 	} = $props();
 
-	console.log(`got options`, JSON.stringify(options, null, 2));
-	console.log(`got row`, JSON.stringify(row, null, 2));
-	const normalized = $derived(options.map(normalizeOption));
-	cbGroup = new CheckboxGroup(options.map((opt) => (typeof opt === 'string' ? opt : opt.value)));
+	const normalize = (opt: TCROptionItem): TLabelValueSecected =>
+		typeof opt === 'string'
+			? { label: opt, value: opt, selected: false }
+			: { label: opt.label, value: opt.value, selected: opt.selected ?? false };
+	const normalized = options.map((opt) => normalizeOption(opt));
 </script>
 
 <!-- if itrm is a single string it is a value
-	while TLabelValueSelected holed labe and value so
+	while TLabelValueSecected holed labe and value so
 	value always exist before normalization
 -->
-{#each normalized as item (item.value)}
+{#each normalized as opt (opt.value)}
+	<!--make {label:string, value:string}-->
+	{@const item = normalize(opt)}
 	{#if row}
-		{@render row(cbGroup, item.value)}
+		{@render row(item)}
 	{:else}
 		<div class="component-row">
 			<label>

@@ -6,11 +6,9 @@ export class CheckboxGroup<T extends string = string> {
 	private readonly initial: readonly T[];
 
 	constructor(options: readonly T[], initialSelected: readonly T[] = []) {
-		console.log(`CheckboxGroup ctor init`, [...initialSelected]);
 		this.options = options;
 		this.initial = [...initialSelected];
 		this.reset();
-		console.log(`CheckboxGroup ctor count`, this.count);
 	}
 
 	get count(): number {
@@ -48,7 +46,7 @@ export class CheckboxGroup<T extends string = string> {
 		return this.selected.delete(value);
 	}
 
-	toggle(value: T, force?: boolean): void {
+	toggle(value: T): void {
 		if (this.selected.has(value)) {
 			this.selected.delete(value);
 		} else {
@@ -57,7 +55,13 @@ export class CheckboxGroup<T extends string = string> {
 	}
 
 	setChecked(value: T, checked: boolean): void {
-		this.toggle(value, checked);
+		if (checked) {
+			this.selected.add(value);
+		} else {
+			this.selected.delete(value);
+		} else {
+			this.selected.add(value);
+		}
 	}
 
 	selectAll(): void {

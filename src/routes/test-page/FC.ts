@@ -1,4 +1,5 @@
-import * as vscode from 'vscode';
+// import * as vscode from 'vscode';
+import { vscode } from '#lib/utils/helpers.browser.js';
 import * as path from 'path';
 
 type FCFile = string | vscode.Uri;

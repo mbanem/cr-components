@@ -37,6 +37,7 @@
 			])
 		)
 	);
+	const schemaModels = Object.keys(models);
 	let isLoading = $state(true);
 	// let userRoles = ['USER', 'ADMIN', 'VISITOR', 'MODERTOR'];
 	let userRoles = $state(Object.keys(Object.values(data.enums)[0] as TEnum).filter(Boolean));
@@ -57,12 +58,18 @@
 	// Single source of truth: parent owns both options' values and initial selection
 	let componentsGroup = $state(
 		new CheckboxGroup(
-			componentsOptions.map((item) => normalizeOption(item).value),
-			['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4']
+			componentsOptions.map((item) => normalizeOption(item).value)
+			// ['PhoneNumber.mp4', 'ModelsHandler.mp4', 'RadioGroup.mp4']
 		)
 	);
-	// cbGroup should be a CheckboxGroup instance holding selecred chackboxes
-	let cbGroup = $state<CheckboxGroup>();
+	const appFeaturesOptions = [
+		'Include navbar in app root +layout.svelte',
+		'Include dark/light/system theme icon'
+	];
+	let appFeaturesGroup = $state(
+		new CheckboxGroup(appFeaturesOptions.map((item) => normalizeOption(item).value))
+	);
+	let modelsGroup = $state<TCheckboxGroup | undefined>(undefined);
 	const exclude = 'Exclude';
 	const authenticationOptions = [
 		'password-based',
@@ -139,59 +146,75 @@
 	// // what components users want to include in newnly generated pages
 
 	// what authentication/authorization to implement should be optional?
-	let appFeatures: string[] = $state([]);
+	// let appFeatures: string[] = $state([]);
 
 	async function getPayload() {
-		if (selectedModels.size === 0) {
+		if (modelsGroup?.count === 0) {
 			// without selected models CRComponents can be copied into /lib/components,
-			// navbas, theme toggler, authentication and authorization be installed
+			// navbar, theme toggler, authentication and authorization be installed
 			// so we should ask user if it is the intention
 			const confirmed = await noModelsDialog.confirm(noModelsPrompt);
 			console.log('noModelsDialog answered', confirmed);
 			if (!confirmed) {
 				console.log(`cancelling`);
+				return null;
 			}
-			console.log(`returning payload`);
 			showModal = true;
 			if (answer === 'Cancel') {
 				return;
 			}
 		}
-
-		// modalEl.showModal();
-		if (answer === 'Cancel') {
-			return;
-		}
 		let payload: Payload = {};
-		for (const key of ['authorization', 'authentication']) {
-			const el = document.querySelector(`input[name=${key}]:checked`) as HTMLInputElement;
-			if (el) {
-				payload[key] = el.value;
+
+		if (!rbAuthentication.is(exclude)) {
+			payload['authentication'] = rbAuthentication.checked;
+		}
+		if (!rbAuthorization.is(exclude)) {
+			payload['authorization'] = rbAuthorization.checked;
+		}
+		if (!appFeaturesGroup.isEmpty) {
+			payload['navbar-theme'] = appFeaturesGroup.join(',').split(',');
+		}
+		if (!modelsGroup?.isEmpty) {
+			const selectedModels: Record<
+				ModelName,
+				| {
+						routeName: string;
+						permissions?: string;
+				  }
+				| Model
+			> = {};
+			const selected = getSelectedModels() as SelectedModels;
+			if (Object.keys(selected).length > 0) {
+				payload['models'] = selected;
 			}
 		}
-		if (appFeatures.length) {
-			payload['features'] = $state.snapshot(appFeatures);
+		if (!componentsGroup?.isEmpty) {
+			payload['components'] = componentsGroup?.array;
 		}
-
-		// payload['selectedModels'] = $state.snapshot(selectedModels);
-
+		console.log('OrmThree payload', JSON.stringify(payload, null, 2));
 		return payload;
 	}
 
 	// Webview sends message to the extension
-	function createCRUDSupport(e: MouseEvent) {
+	async function sendModels(e: MouseEvent) {
 		if (buttonNotAllowed) {
 			return;
 		}
-		inAction = true;
+		const el = e.target as HTMLDivElement;
+		const payload = await getPayload();
+		if (!payload) {
+			inAction = false;
+			return;
+		}
+		// el.style.cursor = 'none';
 		setTimeout(() => {
 			inAction = false;
 		}, 2000);
-		const el = e.target as HTMLDivElement;
-		el.style.cursor = 'none';
-		let payload = JSON.stringify(getPayload());
+		// let payload = JSON.stringify(getPayload());
+		inAction = true;
 		vscode.postMessage({
-			command: 'CreateCrudSupport',
+			command: 'sendModels',
 			payload: payload
 		});
 	}
@@ -202,9 +225,9 @@
 	}
 
 	let buttonNotAllowed = $derived(
-		cbGroup?.count === 0 &&
-			appFeatures.length === 0 &&
-			componentsGroup?.count === 0 &&
+		modelsGroup?.count === 0 &&
+			appFeaturesGroup.count === 0 &&
+			componentsGroup.count === 0 &&
 			rbAuthentication.is(exclude) &&
 			rbAuthorization.is(exclude)
 	);
@@ -248,10 +271,20 @@
 	});
 
 	function getSelectedModels() {
-		const selected: Record<string, { routeName: string; permissions: string }> = {};
-		for (const [key, value] of Object.entries(models)) {
-			if (value.permissions) {
-				selected[key] = { routeName: value.routeName, permissions: value.permissions.trim() };
+		const selected: SelectedModels = {};
+		for (const [modelName, model] of Object.entries(models)) {
+			if (model.permissions) {
+				// selected[key] = { routeName: value.routeName, permissions: value.permissions.trim() };
+				if (schemaModels.includes(modelName)) {
+					// original schema models are held at server so add only
+					// routeName and permissions on modelName
+					selected[modelName] = {
+						routeName: model.routeName,
+						permissions: model.permissions
+					};
+				} else {
+					selected[modelName] = model;
+				}
 			}
 		}
 		return selected;
@@ -267,13 +300,21 @@
 		console.log('noModelsDialog answered', confirmed);
 		return confirmed;
 	}
+	// $effect(() => {
+	// 	console.log('[OrmThree] CG reference:', modelsGroup);
+
+	// 	console.log('[OrmThree] CG selected:', modelsGroup?.array);
+
+	// 	console.log('[OrmThree] CG joined:', modelsGroup?.join());
+	// });
 </script>
 
 <p>
-	hovered {hoveredComponent}
-	authentication {rbAuthentication.selected} authorizarion {rbAuthorization.selected} componentsGroup
-	{JSON.stringify(componentsGroup?.count)}
-	{componentsGroup ? JSON.stringify([...componentsGroup.selected]) : ''}
+	{JSON.stringify(appFeaturesGroup.join(', '))}
+	{JSON.stringify(rbAuthentication.checked)}
+	{JSON.stringify(rbAuthorization.checked)}
+	{JSON.stringify(JSON.stringify(componentsGroup.array))}
+	modelsGroup: {JSON.stringify(JSON.stringify(modelsGroup))}
 </p>
 <p>count {cbGroup?.count} selected {cbGroup?.join(', ')}</p>
 <svelte:head>
@@ -283,14 +324,17 @@
 <button onclick={renderPermissions}>permissions</button>
 
 {#snippet appIncludes()}
-	<label for="Navbar" class="app-labels">
+	<!-- <label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
 		Include navbar in app root +layout.svelte
 	</label>
 	<label for="ThemeIcon" class="app-labels">
 		<input type="checkbox" id="ThemeIcon" value="ThemeIcon" bind:group={appFeatures} />
 		Include dark/light/system theme icon
-	</label>
+	</label> -->
+	<div style="margin-bottom:1rem;">
+		<CheckboxList options={appFeaturesOptions} bind:cbGroup={appFeaturesGroup}></CheckboxList>
+	</div>
 	<div class="two-columns">
 		<div class="authentication">
 			<RadioList
@@ -311,7 +355,7 @@
 	</div>
 {/snippet}
 
-{#snippet row(cbGroup: CheckboxGroup, item: TLabelValueSelected)}
+{#snippet row(componentsGroup: CheckboxGroup, item: TLabelValueSecected)}
 	<!-- {console.log('raw called item item', item)} -->
 	<div class="component-row" class:is-highlighted={hoveredComponent === item.value}>
 		<div class="checkbox-item">
@@ -320,8 +364,8 @@
 					id={item.label}
 					type="checkbox"
 					value={item.value}
-					checked={cbGroup.has(item.value) || item.selected}
-					onchange={(e) => cbGroup.setChecked(item.value, e.currentTarget.checked)}
+					checked={componentsGroup.has(item.value)}
+					onchange={(e) => componentsGroup.setChecked(item.value, e.currentTarget.checked)}
 				/>
 				{item.label}
 			</label>
@@ -350,7 +394,7 @@
 		<div class="buttons-row">
 			<button
 				id="createBtnId"
-				onclick={createCRUDSupport}
+				onclick={sendModels}
 				style="font-size: 14px !important;cursor:pointer;margin:0'"
 				disabled={buttonNotAllowed}
 				class:notallowed={buttonNotAllowed}
@@ -371,7 +415,8 @@
 	<div class="application-settings">
 		{@render leftColumn()}
 	</div>
-	<ModelsHandler bind:models {isLoading} bind:cbGroup bind:userRoles {appName}></ModelsHandler>
+	<ModelsHandler bind:models {isLoading} bind:cbGroup={modelsGroup} bind:userRoles {appName}
+	></ModelsHandler>
 </div>
 <dialog
 	bind:this={videoDialogEl}

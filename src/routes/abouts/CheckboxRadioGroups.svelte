@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
+	import CheckboxList, { CheckboxGroup } from '#lib/components/CheckboxList.svelte';
 	export { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
 	// checkbox/radio group expects {label:string, value:string } for label
 	// and for chackbox value, but when only one string is specified it uses
@@ -79,7 +79,7 @@
 	</div>
 {/snippet}
 <div class="cb-wrapper">
-	<CheckboxList {options}></CheckboxList>
+	<CheckboxList options={cbOptions} bind:cbGroup></CheckboxList>
 </div>
 <div class="rb-wrapper">
 	<RadioList options={rbOptions} bind:rbGroup class="styled-list" />

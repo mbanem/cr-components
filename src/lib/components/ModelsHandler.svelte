@@ -16,7 +16,7 @@
 	// export type CBModels = Record<string, HTMLInputElement>;
 	export type TProps = {
 		models: Models;
-		cbGroup: string[];
+		cbGroup: TCheckboxGroup;
 		isLoading: boolean;
 		userRoles: string[];
 		appName: string;
@@ -24,12 +24,14 @@
 
 	let {
 		models = $bindable({}),
-		cbGroup = $bindable(),
+		cbGroup = $bindable<TCheckboxGroup>(),
 		isLoading = $bindable(false),
 		userRoles = $bindable([]),
 		appName
 	}: TProps = $props();
 
+	cbGroup = new CheckboxGroup(Object.keys(models));
+	console.log('ModelsHandler instance cbGroup', JSON.stringify(cbGroup, null, 2));
 	// console.log(`[ModelsHandler] props ${JSON.stringify(models, null, 2)}`);
 	let rbGroup = $state('');
 	let openModelName = $state<string | null>(null);
@@ -360,19 +362,22 @@
 		bind:this={userRolesEls[modelName]}
 		{userRoles}
 		bind:models
+		bind:cbGroup
 		{modelName}
 		{modelsPermissions}
 	/>
 {/snippet}
 
-{#snippet summaryDetailsModel(modelName: string)}
+{#snippet summaryDetailsModel(item: TLabelValueSecected)}
+	<!-- {console.log('summaryDetailsModel', item.value)} -->
+	{@const modelName = item.value}
 	{@const modely = models[modelName] as Model}
 	<!-- onchange={exportModels} -->
 	<div style="position:relative;">
 		<input
 			type="text"
 			id={`route${modelName}`}
-			value={models[modelName]?.routeName ?? ''}
+			value={models[modelName]?.routeName}
 			onblur={(e: FocusEvent) => setRouteName(e, modelName)}
 			onmouseenter={willBeRouteName}
 			onmouseleave={() => {
@@ -386,7 +391,6 @@
 			onclick={exportModels}
 			style="position:absolute;top:0;left:6rem;"
 			value={modelName}
-			bind:group={cbGroup}
 			class="model-checkboxes"
 		/>
 		<details
@@ -445,9 +449,11 @@
 {#snippet summaryDetailsModels()}
 	{#if !isLoading}
 		<div bind:this={modelWrapperEl} class="model-wrapper">
-			{#each Object.entries(models) as [modelName] (modelName)}
+			<!-- {#each Object.entries(models) as [modelName] (modelName)}
 				{@render summaryDetailsModel(modelName)}
-			{/each}
+			{/each} -->
+			<CheckboxList options={Object.keys(models)} bind:cbGroup row={summaryDetailsModel}
+			></CheckboxList>
 		</div>
 	{/if}
 {/snippet}
@@ -479,6 +485,7 @@
 		<button onclick={removeModel} disabled={!newModelName}>remove</button>
 	</div>
 </div>
+<p>ModelsHandler cbGroup {JSON.stringify(cbGroup)}</p>
 
 <style lang="scss">
 	*,

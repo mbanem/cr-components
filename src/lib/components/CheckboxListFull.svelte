@@ -4,14 +4,10 @@
 	export { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
 	// checkbox/radio group expects string for label and for value,
 	// but when only one is specified it uses it for both
-	export function normalizeOption(item: TCROptionItem): {
-		label: string;
-		value: string;
-		selected: boolean;
-	} {
+	export function normalizeOption(item: TCROptionItem): TLabelValueSecected {
 		return typeof item === 'string'
 			? { label: item, value: item, selected: false }
-			: { label: item.label, value: item.value, selected: item.selected ? item.selected : false };
+			: { label: item.label, value: item.value, selected: item.selected ?? false };
 	}
 	// no success
 	// export function chekboxGroupOptions(
@@ -25,16 +21,13 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	// type TCROptionItem = string | { label: string; value: string; selected?: boolean };
 
 	type Props = {
 		options: readonly TCROptionItem[];
 		cbGroup?: CheckboxGroup<string>;
 		class?: string;
 		style?: string;
-		row?: Snippet<
-			[cbGroup: CheckboxGroup<string>, item: TLabelValueSelected, index?: number] | string[]
-		>;
+		row?: Snippet<[cbGroup: CheckboxGroup<string>, item: TLabelValueSecected, index?: number]>;
 	};
 
 	let {
@@ -45,8 +38,7 @@
 	}: Props = $props();
 
 	const normalized = $derived(options.map(normalizeOption));
-	// const tupl = chekboxGroupOptions(options);
-	// cbGroup = new CheckboxGroup(tupl[0], tupl[1]);
+	// console.log(`mormalized`, JSON.stringify(normalized));
 </script>
 
 <!-- if items is an arrayof single strings (val) a normalizeOptiion 
