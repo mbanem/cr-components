@@ -76,7 +76,7 @@ declare global {
 		| Model;
 	export type SelectedModels = Record<ModelName, SelectedModel>;
 	export type Components = string[];
-	export type Payload = Record<string, SelectedModels | Model | Components | string>; // { route: string | null } = { route: null };
+	export type Payload = Record<string, SelectedModels | Models | Components | string>; // { route: string | null } = { route: null };
 	export type TEnum = Record<string, string>;
 	export type TEnums = Record<string, TEnum>;
 	export type TCallbackFunc = (() => void) | undefined;

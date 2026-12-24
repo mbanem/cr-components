@@ -5,10 +5,10 @@
 	import { vscode } from '../../lib/utils/event-handler.browser';
 	import { onMount, tick } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
+	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
 	import RadioList, { RadioGroup, normalizeOption } from '#lib/components/RadioList.svelte';
 	import CheckboxList, { CheckboxGroup } from '#lib/components/CheckboxRowList.svelte';
 	import type { PageProps, PageData } from '../$types';
-	import ModelsHandler from '#lib/components/ModelsHandler.svelte';
 	// import Confirmation from '#lib/components/Confirmation.svelte';
 	import Modal from '#lib/components/ModalDlg.svelte';
 	import { stringToFieldObject } from '#lib/utils/client-helpers.js';
@@ -56,7 +56,7 @@
 		{ label: 'OrmThree', value: 'OrmThree.mp4' },
 		{ label: 'PhoneNumber', value: 'PhoneNumber.mp4', selected: true },
 		{ label: 'RadioGroup', value: 'RadioGroup.mp4', selected: true }
-	];
+	] as TLabelValueSelected[];
 	// Single source of truth: parent owns both options' labels, values and initial selection
 	let componentsGroup = $state(
 		new CheckboxGroup(
@@ -195,9 +195,9 @@
 				payload['models'] = selected;
 			}
 		}
-		if (!componentsGroup?.noSelected) {
-			payload['components'] = componentsGroup?.array;
-		}
+		// if (!componentsGroup?.noSelected) {
+		// 	payload['components'] = componentsGroup?.array;
+		// }
 		return payload;
 	}
 
