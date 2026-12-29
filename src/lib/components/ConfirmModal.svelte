@@ -51,24 +51,50 @@
 	{#if contentSnippet}
 		{@render contentSnippet()}
 	{:else}
-		<p>{textMessage}</p>
+		<p class="text-message">{textMessage}</p>
 	{/if}
+
+	<!-- <div class="actions">
+		<button type="button" onclick={() => settle(true)}>OK</button>
+		<button type="button" onclick={() => settle(false)}>Cancel</button>
+	</div> -->
 </dialog>
 
 <style lang="scss">
 	.confirm-dialog {
-		border: none;
+		position: static;
+		top: 6rem;
+		left: 20rem;
+		width: max-content;
 		padding: 0;
-		margin: 6rem auto;
-		background: transparent;
-		box-shadow: none;
-		outline: none;
-		max-width: none;
-		max-height: none;
-		overflow: none;
+		margin: 0;
+		border: none;
+		border-radius: 8px;
+		background-color: var(--candidate-bg-color);
+		color: var(--candidate-color);
 
-		/* Optional but often useful */
-		color: inherit;
-		font: inherit;
+		&::backdrop {
+			background: rgba(0, 0, 0, 0.45);
+		}
+	}
+	.text-message {
+		color: var(--keyword-color);
+		font-size: 16px;
+	}
+
+	.actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.75rem;
+		margin-top: 1rem;
+
+		// button {
+		// 	width: 4rem;
+		// 	padding: 3px 0.8rem;
+		// 	border: none;
+		// 	outline: none;
+		// 	text-align: center;
+		// 	cursor: pointer;
+		// }
 	}
 </style>

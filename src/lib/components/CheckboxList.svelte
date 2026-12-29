@@ -24,10 +24,6 @@
 		row?: Snippet<[item: TLabelValueSelected, index?: number]>;
 	} = $props();
 	console.log(`CheckboxList cbGroup`, JSON.stringify(cbGroup, null, 2));
-	const normalize = (opt: TCROptionItem): TLabelValueSelected =>
-		typeof opt === 'string'
-			? { label: opt, value: opt, selected: false }
-			: { label: opt.label, value: opt.value, selected: opt.selected ?? false };
 	const normalized = options.map((opt) => normalizeOption(opt));
 </script>
 

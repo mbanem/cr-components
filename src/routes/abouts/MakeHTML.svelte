@@ -1,132 +1,56 @@
 <script lang="ts">
-	const log = console.log;
-	let hoveredComponent = $state<string | null>('');
-	let cbGroup = { has: 'CRModelsHandler.mp4' };
-	// let cbGroup = $state('CRModelsHandler.mp4')
-	const item = { label: 'ModelsHandler', value: 'CRModelsHandler.mp4' };
-	const rawHtml = `<div class="component-row" 
-	class:is-highlighted={hoveredComponent === %V%}
-	style='display:grid;grid-template-columns: 18rem 10renm 2rem;align-items: center;'
-	>
-			<label>
-				<input
-					type="checkbox"
-					value=%V%
-					checked={cbGroup.has === %V%}
-				></input>
-				%L%
-			</label>
-			<p
-					onmouseenter={() => (hoveredComponent = %V%)}
-					onmouseleave={() => (hoveredComponent = null)}
-					style='width:10rem;'
-				>
-				<span class="camera-icon">📽</span>
-			</p> 
-		</div>
-	`;
-	function getRow() {
-		return rawHtml
-			.replace(/%L%/g, `${item.label}`)
-			.replace(/%V%/g, `'${item.value}'`)
-			.replace(/%%L%/g, '${item.label}')
-			.replace(/%%V%/g, '${item.value}')
-			.replace(/%O%/g, '${`')
-			.replace(/%C%/g, '`}') as string;
-	}
-	log(getRow());
-	function setVideo(videoName: string) {
-		log(videoName);
-	}
-</script>
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
+	let selectedModels = $state<string[]>([]);
+	let noModelsDialog: ConfirmModal;
+	async function handleContinue() {
+		const hasSelectedModels = Object.keys(selectedModels).length > 0;
 
-<!-- {@html "<label><input type='checkbox' value='22'/>Include components</label>"} -->
-<!-- <label><input type='checkbox' onclick={getRow}>Include Components</label> -->
-<p style="margin-top:4rem;"></p>
-<div
-	class="component-row"
-	class:is-highlighted={hoveredComponent === 'CRModelsHandler.mp4'}
-	style="display:grid;grid-template-columns: 18rem 2rem;align-items: center;"
->
-	<label>
-		<input
-			type="checkbox"
-			value="CRModelsHandler.mp4"
-			checked={cbGroup.has === 'CRModelsHandler.mp4'}
-		/>
-		ModelsHandler
-	</label>
-	<p
-		class="camera-icon"
-		onmouseenter={() => (hoveredComponent = 'CRModelsHandler.mp4')}
-		onmouseleave={() => (hoveredComponent = null)}
-	>
-		📽
-	</p>
-</div>
-<p style="margin-top:3rem;"></p>
-
-{@html getRow()}
-
-<!-- <div class="component-row" class:is-highlighted={hoveredComponent === 'CRModelsHandler.mp4'}>
-			<label>
-				<input
-					type="checkbox"
-					value='CRModelsHandler.mp4'
-					checked={cbGroup.has === 'CRModelsHandler.mp4'}
-				/>
-				CRModelsHandler
-			</label>
-			<p
-					class="camera-icon"
-					onclick={() => setVideo('CRModelsHandler.mp4')}
-					onmouseenter={() => (hoveredComponent = 'CRModelsHandler.mp4')}
-					onmouseleave={() => (hoveredComponent = null)}
-				>
-				📽
-			</p> 
-		</div> -->
-<style lang="scss">
-	:global(.component-row) {
-		display: grid;
-		grid-template-columns: 18rem 2rem;
-		align-items: center;
-		width: max-content;
-		padding: 0;
-		margin: 0;
-		height: 1rem;
-		font-size: 16px;
-		background-color: cornsilk;
-		:global(label) {
-			padding: 0;
-			:global(input) {
-				height: 1rem;
-				padding: 0;
+		if (!hasSelectedModels) {
+			const confirmed = await noModelsDialog.confirm(noModelsPrompt);
+			if (!confirmed) {
+				console.log('cancel processing');
+				return;
 			}
 		}
-		p {
-			display: inline-block;
-			font-size: 16px;
-		}
 	}
-	:global(.is-highlighted) {
-		background-color: skyblue;
+	// Proceed to your extension / generation process...
+	console.log('continue processing');
+</script>
+
+{#snippet noModelsPrompt()}
+	<p class="warn-title">Without selected models the extension could</p>
+	<pre class="warn-list">
+1) install selected components into /lib/components/
+2) if theme icon is selected navbar will be created
+3) if navbar is selected log-in/out buttons are included
+4) install selected type authentication
+5) install selected type authorization
+6) if 4/5 is selected a fake-user with email/password as 
+		a VISITOR will be established
+	</pre>
+{/snippet}
+
+<!-- Make sure Continue is not disabled when no models are selected -->
+<button type="button" onclick={handleContinue}>Continue</button>
+
+<ConfirmModal bind:this={noModelsDialog} />
+
+<style lang="scss">
+	.warn-title {
+		margin: 0 0 0.6rem 0;
+		color: var(--keyword-color);
+		font-size: 1.05rem;
 	}
-	:global(.camera-icon) {
-		display: inline-flex;
-		align-items: flex-start;
-		justify-content: center;
-		flex: 0 0 28px;
+
+	.warn-list {
+		margin: 0;
+		padding-left: 1.2rem;
+		color: var(--candidate-color);
+		background-color: var(--candidate-bg-color);
+		line-height: 1.45;
+	}
+	pre {
 		margin: 0;
 		padding: 0;
-		border: none;
-		font-size: 26px;
-		line-height: 1rem;
-		cursor: pointer;
-
-		&:hover,
-		&:focus-visible {
-			outline: none;
-		}
 	}
 </style>

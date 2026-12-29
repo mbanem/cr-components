@@ -5,7 +5,7 @@
 	// Default to true (showing the guide).
 	let showGuide = $state(true);
 	let rbGroup = $state('show');
-
+	let { toggleAboutPage }: { toggleAboutPage: TCallbackFunc } = $props();
 	function resumeOnConfigRequired() {
 		// When they click OK, we apply the state from the radio buttons
 		setHideGuide(showGuide);
@@ -93,23 +93,19 @@
 			padding: 1rem;
 			border: 1px solid lightgray;
 			border-radius: 8px;
-
-			// Required for the bottom-right alignment
-			display: flex;
-			flex-direction: column;
 		}
 	}
 
 	.top-title,
 	.title {
 		width: max-content;
-		color: brown;
+		color: \var(--keyword-color);
 		font-size: 17px;
 		margin: 0.5rem auto;
 	}
 
 	.top-title {
-		color: navy;
+		color: var(--keyword-color);
 		font-weight: 600;
 		margin: 0 auto;
 	}
@@ -117,6 +113,7 @@
 	p {
 		margin-bottom: 1rem;
 		line-height: 1.5;
+		color: var(--candidate-color);
 	}
 
 	/* Container for the radios and the OK button*/
@@ -151,6 +148,6 @@
 		}
 	}
 	x {
-		color: brown;
+		color: var(--keyword-color);
 	}
 </style>

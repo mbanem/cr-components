@@ -1,7 +1,7 @@
 <script lang="ts">
 	// import { vscode } from '$lib/utils/helpers.browser';
 	let cbGroup = $state('hide');
-
+	let { toggleAboutPage }: { toggleAboutPage: TCallbackFunc } = $props();
 	function setHideGuide(toShow: boolean) {
 		// vscode.postMessage({
 		// 	command: 'updateSettings',
@@ -10,10 +10,6 @@
 	}
 </script>
 
-<div class="mixin-test">
-	Testing the mixin
-	<div style="border:3px solid var(--drop-color); width:8rem;haight:4rem;">HELO THERE</div>
-</div>
 <p
 	class="video-link"
 	onclick={() => setVideo(comp)}
@@ -83,11 +79,6 @@
 </div>
 
 <style lang="scss">
-	.mixin-test {
-		@include container($caption: 'TEST');
-		color: var(--candidate-color);
-		background-color: vat(--candidate-bg-color);
-	}
 	.main {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
@@ -109,13 +100,13 @@
 	.top-title,
 	.title {
 		width: max-content;
-		color: brown;
+		color: \var(--keyword-color);
 		font-size: 17px;
 		margin: 0.5rem auto;
 	}
 
 	.top-title {
-		color: navy;
+		color: var(--keyword-color);
 		font-weight: 600;
 		margin: 0 auto;
 	}
@@ -123,6 +114,7 @@
 	p {
 		margin-bottom: 1rem;
 		line-height: 1.5;
+		color: var(--candidate-color);
 	}
 
 	.controls {
@@ -149,6 +141,6 @@
 		}
 	}
 	x {
-		color: brown;
+		color: var(--keyword-color);
 	}
 </style>

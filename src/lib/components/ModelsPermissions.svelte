@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-	import type { CheckboxGroup } from './CheckboxList.svelte';
+	import { CheckboxGroup } from './CheckboxList.svelte';
 	export type CBModels = Record<string, HTMLInputElement>;
 	export type TProps = {
 		userRoles: string[];

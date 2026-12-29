@@ -1,7 +1,7 @@
 <script lang="ts">
 	// import { vscode } from '$lib/utils/helpers.browser';
 	let cbGroup = $state('show');
-
+	let { toggleAboutPage }: { toggleAboutPage: TCallbackFunc } = $props();
 	function setHideGuide() {
 		// vscode.postMessage({
 		// 	command: 'updateSettings',
@@ -97,8 +97,8 @@
 <style lang="scss">
 	.main {
 		display: grid;
-		grid-template-columns: 30vw 45vw;
-		width: 75vw;
+		grid-template-columns: repeat(2, 1fr);
+		width: 70vw;
 		margin: 0 auto;
 		text-align: justify;
 		color: navy;
@@ -116,13 +116,13 @@
 	.top-title,
 	.title {
 		width: max-content;
-		color: brown;
+		color: \var(--keyword-color);
 		font-size: 17px;
 		margin: 0.5rem auto;
 	}
 
 	.top-title {
-		color: navy;
+		color: var(--keyword-color);
 		font-weight: 600;
 		margin: 0 auto;
 	}
@@ -130,6 +130,7 @@
 	p {
 		margin-bottom: 1rem;
 		line-height: 1.5;
+		color: var(--candidate-color);
 	}
 
 	.controls {
@@ -156,6 +157,6 @@
 		}
 	}
 	x {
-		color: brown;
+		color: var(--keyword-color);
 	}
 </style>
