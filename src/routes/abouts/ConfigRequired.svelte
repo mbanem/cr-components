@@ -1,5 +1,5 @@
 <script lang="ts">
-	// import { vscode } from '$lib/utils/helpers.browser';
+	// import { vscode } from '#lib/utils/helpers.browser';
 
 	// Local state for the radio buttons.
 	// Default to true (showing the guide).

@@ -10,7 +10,11 @@
 	});
 	let isLoading = $state<boolean>(false);
 	function resetResult() {
-		answer = { userName: null, error: null };
+		try {
+			answer = { userName: null, error: null };
+		} catch (err: unknown) {
+			handleTryCatch(err, 'resetResult');
+		}
 	}
 	// type TUserParams = { id: number; includeAvatar: boolean };
 	async function fetchUser(id: number) {

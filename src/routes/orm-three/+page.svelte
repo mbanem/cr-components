@@ -15,7 +15,7 @@
 
 	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 
-	let noModelsDialog: ConfirmModal;
+	let confirmModal: ConfirmModal;
 
 	let hoveredComponent = $state<string | null>(null);
 	// let tooltip: Tooltip;
@@ -159,8 +159,8 @@
 			// without selected models CRComponents can be copied into /lib/components,
 			// navbar, theme toggler, authentication and authorization be installed
 			// so we should ask user if it is the intention
-			const confirmed = await noModelsDialog.confirm(noModelsPrompt);
-			// console.log('noModelsDialog answered', confirmed);
+			const confirmed = await confirmModal.confirm(noModelsPrompt);
+			// console.log('confirmModal answered', confirmed);
 			if (!confirmed) {
 				// console.log(`cancelling`);
 				return null;
@@ -303,8 +303,8 @@
 	// 	// }
 	// 	console.log('componentsGroup', componentsGroup.joinSelected(', '));
 	// 	console.log('render Permissions', JSON.stringify(getSelectedModels(), null, 2));
-	// 	const confirmed = await noModelsDialog.confirm(noModelsPrompt);
-	// 	console.log('noModelsDialog answered', confirmed);
+	// 	const confirmed = await confirmModal.confirm(noModelsPrompt);
+	// 	console.log('confirmModal answered', confirmed);
 	// 	return confirmed;
 	// }
 	// $effect(() => {
@@ -448,14 +448,14 @@
 6) if 4/5 is selected a fake-user with email/password 
     as a VISITOR will be established if missing</pre>
 		<div>
-			<button onclick={() => noModelsDialog.settle(true)}>OK</button>
-			<button onclick={() => noModelsDialog.settle(false)} style="text-align:center;">
+			<button onclick={() => confirmModal.settle(true)}>OK</button>
+			<button onclick={() => confirmModal.settle(false)} style="text-align:center;">
 				Cancel
 			</button>
 		</div>
 	</div>
 {/snippet}
-<ConfirmModal bind:this={noModelsDialog} />
+<ConfirmModal bind:this={confirmModal} />
 
 <style lang="scss">
 	.modal-dialog {
@@ -467,7 +467,7 @@
 		width: max-content;
 		height: auto;
 		font-weight: 400;
-		margin: 3rem auto;
+		margin: 0 auto;
 		pre {
 			font-size: 15px;
 			font-weight: 400;

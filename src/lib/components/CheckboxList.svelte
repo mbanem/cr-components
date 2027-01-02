@@ -1,13 +1,16 @@
-<!-- CheckboxList.svelte -->
 <script module lang="ts">
 	import { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
 	export { CheckboxGroup } from '#lib/utils/checkbox-group.svelte.js';
 	// checkbox/radio group expects string for label and for value, and optional
 	// selected boolean but when only one string is specified it uses it for both
-	export function normalizeOption(item: TCROptionItem): TLabelValueSelected {
+	export function normalizeOption(item: TCROptionItem): {
+		label: string;
+		value: string;
+		selected?: boolean;
+	} {
 		return typeof item === 'string'
 			? { label: item, value: item, selected: false }
-			: { label: item.label, value: item.value, selected: item.selected ?? false };
+			: { selected: false, ...item };
 	}
 </script>
 
@@ -24,7 +27,9 @@
 		row?: Snippet<[item: TLabelValueSelected, index?: number]>;
 	} = $props();
 	console.log(`CheckboxList cbGroup`, JSON.stringify(cbGroup, null, 2));
-	const normalized = options.map((opt) => normalizeOption(opt));
+	let normalized = $derived.by(() => {
+		return options.map((opt) => normalizeOption(opt));
+	});
 </script>
 
 <!-- if item is a single string it is a value
@@ -41,7 +46,7 @@
 					type="checkbox"
 					value={item.value}
 					checked={cbGroup?.has(item.value)}
-					onchange={(e) => cbGroup?.toggleState(item.value)}
+					onchange={() => cbGroup?.toggleState(item.value)}
 				/>
 				{item.label}
 			</label>

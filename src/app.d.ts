@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-// import * as Types from '$lib/types/types';
+// import * as Types from '#lib/types/types';
 // import { SvelteMap as SvelteMap_ } from 'svelte/reactivity';
 export type THandleTryCatch = (err: unknown, info?: string) => void;
 declare global {

@@ -48,8 +48,8 @@
 
 <style>
 	.modal-dialog {
-		color: navy;
-		background-color: aliceblue;
+		color: var(--candidate-color);
+		background-color: var(--candidate-bg-color);
 		padding: 0.5rem 1rem;
 		border: 1px solid gray;
 		border-radius: 8px;

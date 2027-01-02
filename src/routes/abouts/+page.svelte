@@ -8,6 +8,7 @@
 		| 'ShowModal'
 		| 'ShowModalDialog'
 		| 'MakeHTML'
+		| 'DefineRoles'
 		| 'CheckboxRadio';
 	type AboutImports =
 		| typeof import('./ComponentVideos.svelte')
@@ -18,6 +19,7 @@
 		| typeof import('./CheckboxRadioGroups.svelte')
 		| typeof import('./MakeHTML.svelte')
 		| typeof import('./ShowModal.svelte')
+		| typeof import('./DefineRoles.svelte')
 		| typeof import('./ShowModalDialog.svelte');
 	// Matches your PascalCase filenames: OrmOneAbout.svelte & OrmThreeAbout.svelte
 	const aboutPages = {
@@ -29,6 +31,7 @@
 		ShowModalDialog: () => import('./ShowModalDialog.svelte'),
 		CheckboxRadio: () => import('./CheckboxRadioGroups.svelte'),
 		ConfigRequired: () => import('./ConfigRequired.svelte'),
+		DefineRoles: () => import('./DefineRoles.svelte'),
 		MakeHTML: () => import('./MakeHTML.svelte')
 	} as const satisfies Record<AboutKey, () => Promise<AboutImports>>;
 	let akey = $state<AboutKey>('ShowModalDialog');
@@ -36,7 +39,7 @@
 </script>
 
 <select bind:value={akey} style="margin-top:-3rem;">
-	{#each ['ComponentVideos', 'AboutOne', 'AboutThree', 'App', 'ConfigRequired', 'ShowModal', 'ShowModalDialog', 'CheckboxRadio', 'MakeHTML'] as page (page)}
+	{#each ['ComponentVideos', 'AboutOne', 'AboutThree', 'App', 'ConfigRequired', 'ShowModal', 'ShowModalDialog', 'CheckboxRadio', 'MakeHTML', 'DefineRoles'] as page (page)}
 		<option value={page}>
 			{`${page} page`}
 		</option>

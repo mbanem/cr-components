@@ -1,10 +1,10 @@
 <script lang="ts">
 	// vscode is kept as a singleton and imported at every component w=if needed
-	// import { vscode } from '$lib/utils/helpers.browser';
+	// import { vscode } from '#lib/utils/helpers.browser';
 	import { onMount, type Component } from 'svelte';
 	import '#lib/styles/themes.scss';
 	import { applyTheme, getIcon, getInitialTheme, type Theme } from '#lib/utils/toggle-theme.js';
-	// import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	// import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 
 	// let confirmDialog: ConfirmModal;
 	// async function showModal(msg?: string) {

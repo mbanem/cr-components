@@ -3,9 +3,12 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { capitalize, stringToFieldObject } from '../../lib/utils/client-helpers.js';
 	import Tooltip from '../../lib/utils/reactive-tooltip.js';
-	import ModelPermissions from '$lib/components/ModelsPermissions.svelte';
-	import CheckboxList, { CheckboxGroup, normalizeOption } from '$lib/components/CheckboxList.svelte';
-	import ModalDialog from '$lib/components/ModalDialog.svelte';
+	import ModelPermissions from '#lib/components/ModelsPermissions.svelte';
+	import CheckboxList, {
+		CheckboxGroup,
+		normalizeOption
+	} from '#lib/components/CheckboxList.svelte';
+	import ModalDialog from '#lib/components/ModalDialog.svelte';
 
 	let modal = $state<ReturnType<typeof ModalDialog>>();
 	let modalContent = $state('');
@@ -31,7 +34,7 @@
 		cbGroup = $bindable<TCheckboxGroup>(),
 		isLoading = $bindable(false),
 		userRoles = $bindable([]),
-		appName,
+		appName
 	}: TProps = $props();
 
 	cbGroup = new CheckboxGroup(Object.keys(models));
@@ -68,7 +71,9 @@
 	const nuiRegex = new RegExp(`\\b@id|@defaults|@unique\\b`, 'g');
 
 	export const modelsPermissions = (modelName: string, model: Model) => {
-		const cb = modelWrapperEl?.querySelector(`input[type=checkbox][value=${modelName}]`) as HTMLInputElement;
+		const cb = modelWrapperEl?.querySelector(
+			`input[type=checkbox][value=${modelName}]`
+		) as HTMLInputElement;
 		cb.checked = model.permissions !== '';
 	};
 	export const exportModels = async (e?: Event) => {
@@ -155,7 +160,7 @@
 				zIndex: '9999',
 				pointerEvents: 'auto',
 				opacity: '1',
-				cursor: 'pointer',
+				cursor: 'pointer'
 			});
 		}
 	}
@@ -193,7 +198,7 @@
 		extraModels.add(capName);
 		models = {
 			...models,
-			[capName]: { ...emptyModel, routeName: capName, permissions: '' },
+			[capName]: { ...emptyModel, routeName: capName, permissions: '' }
 		};
 
 		showModalMessage(`added new models Objact.keys(models).join(',')`);
@@ -292,7 +297,7 @@
 					color: 'navy',
 					border: '1px solid gray',
 					backgroundColor: '#f1f1f1',
-					padding: '2px 5px',
+					padding: '2px 5px'
 				});
 			}, 700);
 		} else if (e.type === 'mouseleave') {
@@ -400,7 +405,11 @@
 				{@render permissions(modelName)}
 			</summary>
 
-			<div class="cr-fields-column" onclick={(e) => removeExtraModelField(e, modelName)} aria-hidden={true}>
+			<div
+				class="cr-fields-column"
+				onclick={(e) => removeExtraModelField(e, modelName)}
+				aria-hidden={true}
+			>
 				{#if extraModels.has(modelName)}
 					<p class:remove-field={openModelName === modelName}>click field name to remove</p>
 				{/if}
@@ -434,7 +443,8 @@
 {#snippet summaryDetailsModels()}
 	{#if !isLoading}
 		<div bind:this={modelWrapperEl} class="model-wrapper">
-			<CheckboxList options={Object.keys(models)} bind:cbGroup row={summaryDetailsModel}></CheckboxList>
+			<CheckboxList options={Object.keys(models)} bind:cbGroup row={summaryDetailsModel}
+			></CheckboxList>
 		</div>
 	{/if}
 {/snippet}
@@ -456,7 +466,12 @@
 	</div>
 	<div class="add-extra-model">
 		<span class="main-class" style={messageColor}>{message}</span>
-		<input type="text" bind:value={newModelName} onkeyup={addNewModel} placeholder="Add extra model" />
+		<input
+			type="text"
+			bind:value={newModelName}
+			onkeyup={addNewModel}
+			placeholder="Add extra model"
+		/>
 		<button onclick={addNewModel} disabled={!newModelName}>add</button>
 		<button onclick={removeModel} disabled={!newModelName}>remove</button>
 	</div>

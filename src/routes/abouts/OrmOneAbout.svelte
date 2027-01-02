@@ -1,5 +1,5 @@
 <script lang="ts">
-	// import { vscode } from '$lib/utils/helpers.browser';
+	// import { vscode } from '#lib/utils/helpers.browser';
 	let cbGroup = $state('hide');
 	let { toggleAboutPage }: { toggleAboutPage: TCallbackFunc } = $props();
 	function setHideGuide(toShow: boolean) {

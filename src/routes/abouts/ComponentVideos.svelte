@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import DefineRoles from '#lib/components/DefineRoles.svelte';
 	function createCRUDSupport() {}
 	function closetheApp() {}
 
+	let hideRolesDef = $state(false);
 	let buttonNotAllowed = false;
 	let inAction = $state(false);
 	let appFeatures = $state<string[]>([]);
@@ -54,6 +56,7 @@
 </script>
 
 <p>hoveredComponent {hoveredComponent}</p>
+<button onclick={() => (hideRolesDef = !hideRolesDef)}>toggle roles</button>
 {#snippet appIncludes()}
 	<label for="Navbar" class="app-labels">
 		<input type="checkbox" id="Navbar" value="NavBar" bind:group={appFeatures} />
@@ -99,29 +102,33 @@
 		{@render appIncludes()}
 
 		<div class="embellishments">
-			{#each COMPONENTS as comp (comp)}
-				<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
-					<div class="checkbox-item">
-						<label for={comp}>
-							<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
-							{comp} component
-						</label>
+			<div class:hidden={!hideRolesDef} style="border:2px solid blue;">
+				{#each COMPONENTS as comp (comp)}
+					<div class="component-row" class:is-highlighted={hoveredComponent === comp}>
+						<div class="checkbox-item">
+							<label for={comp}>
+								<input id={comp} type="checkbox" value={comp} bind:group={crComponents} />
+								{comp} component
+							</label>
+						</div>
+
+						<p
+							class="camera-icon"
+							aria-label={`Watch ${comp} component video`}
+							title={`Watch ${comp} video`}
+							onclick={() => setVideo(comp)}
+							onmouseenter={() => (hoveredComponent = comp)}
+							onmouseleave={() => (hoveredComponent = null)}
+						>
+							📽
+						</p>
 					</div>
-
-					<p
-						class="camera-icon"
-						aria-label={`Watch ${comp} component video`}
-						title={`Watch ${comp} video`}
-						onclick={() => setVideo(comp)}
-						onmouseenter={() => (hoveredComponent = comp)}
-						onmouseleave={() => (hoveredComponent = null)}
-					>
-						📽
-					</p>
-				</div>
-			{/each}
+				{/each}
+			</div>
+			<div class:hidden={hideRolesDef}>
+				<DefineRoles></DefineRoles>
+			</div>
 		</div>
-
 		<div class="buttons-row">
 			<button
 				id="createBtnId"
@@ -405,5 +412,8 @@
 				outline: none;
 			}
 		}
+	}
+	.hidden {
+		display: none !important;
 	}
 </style>
